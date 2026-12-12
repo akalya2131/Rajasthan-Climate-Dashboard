@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rajasthan Climate Dashboard</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+</head>
+<body>
+  <main class="page-shell">
+    <header class="page-header">
+      <p class="eyebrow">Rajasthan · Historical climate research</p>
+      <h1>Rajasthan Climate Dashboard</h1>
+      <p class="lede">Explore district boundaries and historical coverage from the validated source dataset.</p>
+    </header>
+
+    <section class="filter-bar" aria-label="Dashboard filters">
+      <label for="category-filter"><span>Category</span><select id="category-filter" aria-label="Category"><option value="precipitation" selected>Precipitation</option><option value="temperature">Temperature</option></select></label>
+      <label for="index-filter"><span>Index</span><select id="index-filter" aria-label="Precipitation indicator">{% for opt in index_options %}<option value="{{ opt.code }}" data-unit="{{ opt.unit }}" data-label="{{ opt.label }}" {% if opt.code == "PRCP" %}selected{% endif %}>{{ opt.display_label }}</option>{% endfor %}</select></label>
+      <label for="time-period-filter"><span>Time Period</span><select id="time-period-filter" aria-label="Time Period"><option value="historical" selected>Historical</option></select></label>
+      <label for="region-filter"><span>Region</span><select id="region-filter" aria-label="Region"><option value="" selected>Select a district</option>{% for district in dashboard.district_names %}<option value="{{ district }}">{{ district }}</option>{% endfor %}</select></label>
+      <fieldset class="range-filter"><legend>Range</legend><label for="start-year"><span class="visually-hidden">Start year</span><select id="start-year" aria-label="Start year">{% for year in dashboard.years %}<option value="{{ year }}" {% if year == dashboard.years[0] %}selected{% endif %}>{{ year }}</option>{% endfor %}</select></label><span aria-hidden="true">to</span><label for="end-year"><span class="visually-hidden">End year</span><select id="end-year" aria-label="End year">{% for year in dashboard.years %}<option value="{{ year }}" {% if year == dashboard.years[-1] %}selected{% endif %}>{{ year }}</option>{% endfor %}</select></label></fieldset>
+      <div class="filter-actions"><button type="button" id="reset-filters-btn" class="reset-button">Reset Filters</button></div>
+    </section>
+
+    <section class="map-card" aria-labelledby="map-heading">
+      <div class="section-heading"><div><p class="eyebrow">Overview</p><h2 id="map-heading">Rajasthan district boundaries</h2></div><div class="heading-actions"><p id="map-instruction">Select a district to inspect its source identity.</p><a id="export-csv-btn" class="export-button" href="/api/rainfall-indices/export?index=PRCP&amp;start_year={{ dashboard.years[0] }}&amp;end_year={{ dashboard.years[-1] }}">Download CSV</a></div></div>
+      <p id="filter-status" class="filter-status" aria-live="polite">PRCP – Annual total rainfall (mm) ({{ dashboard.years[0] }}–{{ dashboard.years[-1] }}; {{ dashboard.years|length }} of {{ dashboard.years|length }} years): loading...</p>
+      <div class="map-layout"><div id="district-map" aria-label="Interactive map of Rajasthan districts"></div><aside id="district-detail" class="district-detail" aria-live="polite"><p class="detail-label">District selection</p><strong>No district selected</strong><p>Showing all 41 districts on the map. Select a district on the map or in the Region filter.</p></aside></div>
+    </section>
+
+    <section id="trend-card" class="trend-card" aria-labelledby="trend-heading" hidden>
+      <div class="section-heading"><div><p class="eyebrow">District trend</p><h2 id="trend-heading">Annual climate index trend</h2></div><p id="trend-subtitle">Select a district to inspect its annual series.</p></div>
+      <p id="trend-empty" class="trend-empty" hidden></p>
+      <div id="district-trend-chart" class="trend-chart" aria-label="Annual climate index trend chart"></div>
+    </section>
+  </main>
+  <script id="district-geojson" type="application/json">{{ dashboard.geojson|tojson }}</script>
+  <script id="index-catalog" type="application/json">{{ index_catalog|tojson }}</script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="https://unpkg.com/plotly.js-dist-min@2.35.2/plotly.min.js"></script>
+  <script src="{{ url_for('static', filename='js/overview_map.js') }}"></script>
+</body>
+</html>

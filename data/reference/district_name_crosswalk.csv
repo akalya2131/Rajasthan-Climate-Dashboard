@@ -1,0 +1,45 @@
+excel_original_name,gis_original_name,standardized_name,transformation,approval_status
+Balotra,Balotra,Balotra,No change; exact source-name match,Approved
+Barmer,Barmer,Barmer,No change; exact source-name match,Approved
+Bikaner,Bikaner,Bikaner,No change; exact source-name match,Approved
+Churu,Churu,Churu,No change; exact source-name match,Approved
+Didwana-Kuchaman,Didwana-Kuchaman,Didwana-Kuchaman,No change; exact source-name match,Approved
+Ganganagar,Ganganagar,Ganganagar,No change; exact source-name match,Approved
+Hanumangarh,Hanumangarh,Hanumangarh,No change; exact source-name match,Approved
+Jaisalmer,Jaisalmer,Jaisalmer,No change; exact source-name match,Approved
+Jalore,Jalore,Jalore,No change; exact source-name match,Approved
+"Jodhpur ",Jodhpur,Jodhpur,Trim surrounding whitespace from Excel source name,Approved
+Nagaur,Nagaur,Nagaur,No change; exact source-name match,Approved
+Pali,Pali,Pali,No change; exact source-name match,Approved
+Phalodi,Phalodi,Phalodi,No change; exact source-name match,Approved
+Ajmer,Ajmer,Ajmer,No change; exact source-name match,Approved
+Alwar,Alwar,Alwar,No change; exact source-name match,Approved
+Banswara,"Banswara
+Banswara
+Banswara
+Banswara",Banswara,Replace exact approved repeated GIS value,Approved
+Baran,Baran,Baran,No change; exact source-name match,Approved
+Beawar,Beawar,Beawar,No change; exact source-name match,Approved
+Bharatpur,Bharatpur,Bharatpur,No change; exact source-name match,Approved
+Bhilwara,Bhilwara,Bhilwara,No change; exact source-name match,Approved
+Bundi,Bundi,Bundi,No change; exact source-name match,Approved
+Chittaurgarh,Chittaurgarh,Chittaurgarh,No change; exact source-name match,Approved
+Dausa,Dausa,Dausa,No change; exact source-name match,Approved
+Deeg,Deeg,Deeg,No change; exact source-name match,Approved
+Dhaulpur,Dhaulpur,Dhaulpur,No change; exact source-name match,Approved
+Dungarpur,Dungarpur,Dungarpur,No change; exact source-name match,Approved
+Jaipur,Jaipur,Jaipur,No change; exact source-name match,Approved
+Jhalawar,Jhalawar,Jhalawar,No change; exact source-name match,Approved
+Jhunjhunun,Jhunjhunun,Jhunjhunun,No change; exact source-name match,Approved
+Karauli,Karauli,Karauli,No change; exact source-name match,Approved
+Khairthal-Tijara,Khairthal-Tijara,Khairthal-Tijara,No change; exact source-name match,Approved
+Kota,Kota,Kota,No change; exact source-name match,Approved
+Kotputli-Behror,Kotputli-Behror,Kotputli-Behror,No change; exact source-name match,Approved
+Pratapgarh,Pratapgarh,Pratapgarh,No change; exact source-name match,Approved
+Rajsamand,Rajsamand,Rajsamand,No change; exact source-name match,Approved
+Salumbar,Salumbar,Salumbar,No change; exact source-name match,Approved
+Sawai Madhopur,Sawai Madhopur,Sawai Madhopur,No change; exact source-name match,Approved
+Sikar,Sikar,Sikar,No change; exact source-name match,Approved
+Sirohi,Sirohi,Sirohi,No change; exact source-name match,Approved
+Tonk,Tonk,Tonk,No change; exact source-name match,Approved
+Udaipur,Udaipur,Udaipur,No change; exact source-name match,Approved
