@@ -4,20 +4,56 @@
   const indexCatalog = indexCatalogEl ? JSON.parse(indexCatalogEl.textContent) : {};
   const detail = document.getElementById("district-detail");
   const categoryFilter = document.getElementById("category-filter");
+  const categoryButtons = Array.from(document.querySelectorAll("[data-category-option]"));
   const timePeriodFilter = document.getElementById("time-period-filter");
   const regionFilter = document.getElementById("region-filter");
   const indexFilter = document.getElementById("index-filter");
   const filterStatus = document.getElementById("filter-status");
+  const retryFetchBtn = document.getElementById("retry-fetch-btn");
   const startYear = document.getElementById("start-year");
   const endYear = document.getElementById("end-year");
+  const rangeTrackFill = document.getElementById("range-track-fill");
+  const rangeCoverageCaption = document.getElementById("range-coverage-caption");
+
+  const filterSidebar = document.getElementById("filter-sidebar");
+  const mobileFiltersBtn = document.getElementById("mobile-filters-btn");
+  const closeFiltersBtn = document.getElementById("close-filters-btn");
+  const sidebarBackdrop = document.getElementById("sidebar-backdrop");
+
+  const summaryAvgLabel = document.getElementById("summary-avg-label");
+  const summaryAvgValue = document.getElementById("summary-avg-value");
+  const summaryAvgMeta = document.getElementById("summary-avg-meta");
+  const summaryMaxValue = document.getElementById("summary-max-value");
+  const summaryMaxMeta = document.getElementById("summary-max-meta");
+  const summaryMinValue = document.getElementById("summary-min-value");
+  const summaryMinMeta = document.getElementById("summary-min-meta");
+  const summaryRangeValue = document.getElementById("summary-range-value");
+  const summaryRangeMeta = document.getElementById("summary-range-meta");
+
+  const legendIndexTag = document.getElementById("legend-index-tag");
+  const legendMinEl = document.getElementById("legend-min");
+  const legendMaxEl = document.getElementById("legend-max");
+  const legendSwatchesEl = document.getElementById("legend-swatches");
+
   const trendCard = document.getElementById("trend-card");
   const trendHeading = document.getElementById("trend-heading");
   const trendSubtitle = document.getElementById("trend-subtitle");
   const trendEmpty = document.getElementById("trend-empty");
   const trendChartEl = document.getElementById("district-trend-chart");
+
+  const insightsSubtitle = document.getElementById("insights-subtitle");
+  const insightPeakValue = document.getElementById("insight-peak-value");
+  const insightPeakMeta = document.getElementById("insight-peak-meta");
+  const insightLowValue = document.getElementById("insight-low-value");
+  const insightLowMeta = document.getElementById("insight-low-meta");
+  const insightDiffValue = document.getElementById("insight-diff-value");
+  const insightDiffMeta = document.getElementById("insight-diff-meta");
+
   const exportCsvBtn = document.getElementById("export-csv-btn");
   const resetFiltersBtn = document.getElementById("reset-filters-btn");
+  const heroTempImg = document.getElementById("hero-img-temperature");
   const totalDatasetYears = startYear.options.length || 75;
+
   const map = L.map("district-map", {
     center: [26.6, 73.8],
     zoom: 6,
@@ -36,23 +72,397 @@
     maxBoundsViscosity: 0.85,
     worldCopyJump: false,
   });
-  const defaultStyle = { color: "#12345a", weight: 1.2, fillColor: "#b9dcf1", fillOpacity: 0.94 };
-  const hoverStyle = { color: "#12345a", weight: 1.6, fillColor: "#e98b2a", fillOpacity: 0.96 };
-  const selectedStyle = { color: "#102b4b", weight: 2.1, fillColor: "#dd751b", fillOpacity: 0.97 };
-  const colorRamp = ["#deedf7", "#b9dcf1", "#7db7de", "#3e85b8", "#1d5687"];
-  const noDataFillColor = "#e6edf2";
+
+  const THEME_CONFIG = {
+    precipitation: {
+      defaultStyle: { color: "#26384D", weight: 1.15, fillColor: "#1a4f78", fillOpacity: 0.92 },
+      hoverStyle: { color: "#F1F5F9", weight: 1.8, fillColor: "#38BDF8", fillOpacity: 0.96 },
+      selectedStyle: { color: "#F1F5F9", weight: 2.2, fillColor: "#F0B66A", fillOpacity: 0.97 },
+      ramp: ["#143352", "#1a4f78", "#1f749c", "#26a2b5", "#2DD4BF"],
+      noDataFill: "#1e293b",
+      boundaryColor: "#38BDF8",
+      chart: {
+        paperBg: "#111F33",
+        plotBg: "#0D1728",
+        titleColor: "#F1F5F9",
+        tickColor: "#94A3B8",
+        gridColor: "#1c2e45",
+        lineAxisColor: "#26384D",
+        lineColor: "#38BDF8",
+        markerColor: "#2DD4BF",
+        markerBorder: "#0D1728",
+        hoverBg: "#172941",
+        hoverBorder: "#334C68",
+        hoverText: "#F1F5F9",
+      },
+    },
+    temperature: {
+      defaultStyle: { color: "#5C2B22", weight: 1.15, fillColor: "#E76F32", fillOpacity: 0.92 },
+      hoverStyle: { color: "#FFF4EB", weight: 2.0, fillColor: "#FFD08A", fillOpacity: 0.96 },
+      selectedStyle: { color: "#FFF4EB", weight: 2.4, fillColor: "#FF784F", fillOpacity: 0.98 },
+      ramp: ["#FFF0B3", "#FFD166", "#F89B45", "#E76F32", "#B83227"],
+      noDataFill: "#3D2C28",
+      boundaryColor: "#FFB36B",
+      chart: {
+        paperBg: "#321813",
+        plotBg: "#240D0B",
+        titleColor: "#FFF4EB",
+        tickColor: "#E8B8A0",
+        gridColor: "#48221C",
+        lineAxisColor: "#713B2B",
+        lineColor: "#FF784F",
+        markerColor: "#FFD08A",
+        markerBorder: "#240D0B",
+        hoverBg: "#48221C",
+        hoverBorder: "#8F4D39",
+        hoverText: "#FFF4EB",
+      },
+    },
+  };
+
   const layersByDistrict = new Map();
+  const customSelectRegistry = new Map();
+  let openDropdown = null;
   let selectedLayer = null;
   let districtLayerGroup;
+  let exteriorBoundaryLayer = null;
   let currentIndexData = null;
   let activeRequestId = 0;
+  let activeAbortController = null;
+
+  function currentCategory() {
+    return categoryFilter ? categoryFilter.value : "precipitation";
+  }
+
+  function isPayloadAligned(payload = currentIndexData) {
+    return Boolean(
+      payload &&
+      payload.category === currentCategory() &&
+      payload.index === indexFilter.value
+    );
+  }
+
+  function activeThemeName(category = currentCategory()) {
+    return category === "temperature" ? "temperature" : "precipitation";
+  }
+
+  function activeThemeConfig(category = currentCategory()) {
+    return THEME_CONFIG[activeThemeName(category)];
+  }
+
+  function activeColorRamp() {
+    return activeThemeConfig().ramp;
+  }
+
+  function syncCustomSelect(selectEl, { rebuild = false } = {}) {
+    const ctrl = customSelectRegistry.get(selectEl);
+    if (!ctrl) return;
+    if (rebuild) {
+      ctrl.rebuildOptions();
+    } else {
+      ctrl.syncSelected();
+    }
+  }
+
+  function enhanceSelect(selectEl, { minMenuWidth = 260 } = {}) {
+    if (!selectEl || customSelectRegistry.has(selectEl)) return;
+    const host = selectEl.closest(".select-control") || selectEl.parentElement;
+    if (!host) return;
+
+    selectEl.classList.add("visually-hidden");
+    selectEl.tabIndex = -1;
+    selectEl.setAttribute("aria-hidden", "true");
+
+    const trigger = document.createElement("button");
+    trigger.type = "button";
+    trigger.className = "custom-select-trigger";
+    trigger.setAttribute("aria-haspopup", "listbox");
+    trigger.setAttribute("aria-expanded", "false");
+    trigger.setAttribute("aria-controls", `${selectEl.id}-menu`);
+    trigger.setAttribute("aria-label", selectEl.getAttribute("aria-label") || "");
+
+    const valueSpan = document.createElement("span");
+    valueSpan.className = "custom-select-value";
+
+    const chevron = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    chevron.setAttribute("class", "custom-select-chevron");
+    chevron.setAttribute("width", "14");
+    chevron.setAttribute("height", "14");
+    chevron.setAttribute("viewBox", "0 0 14 14");
+    chevron.setAttribute("fill", "none");
+    chevron.setAttribute("aria-hidden", "true");
+    const chevronPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    chevronPath.setAttribute("d", "M3.5 5.25L7 8.75L10.5 5.25");
+    chevronPath.setAttribute("stroke", "currentColor");
+    chevronPath.setAttribute("stroke-width", "1.6");
+    chevronPath.setAttribute("stroke-linecap", "round");
+    chevronPath.setAttribute("stroke-linejoin", "round");
+    chevron.appendChild(chevronPath);
+
+    trigger.appendChild(valueSpan);
+    trigger.appendChild(chevron);
+    selectEl.insertAdjacentElement("afterend", trigger);
+
+    const menu = document.createElement("div");
+    menu.id = `${selectEl.id}-menu`;
+    menu.className = "custom-select-menu";
+    menu.setAttribute("role", "listbox");
+    menu.setAttribute("aria-hidden", "true");
+    document.body.appendChild(menu);
+
+    const labelEl = selectEl.id ? document.querySelector(`label[for="${selectEl.id}"]`) : null;
+    let optionButtons = [];
+    let focusedIdx = -1;
+
+    function setFocusedIndex(nextIdx) {
+      if (!optionButtons.length) {
+        focusedIdx = -1;
+        return;
+      }
+      const clamped = Math.max(0, Math.min(optionButtons.length - 1, nextIdx));
+      focusedIdx = clamped;
+      optionButtons.forEach((btn, idx) => {
+        btn.classList.toggle("is-focused", idx === clamped);
+      });
+      optionButtons[clamped].scrollIntoView({ block: "nearest" });
+    }
+
+    function syncSelected() {
+      const selectedIdx = selectEl.selectedIndex;
+      const selectedOption = selectedIdx >= 0 ? selectEl.options[selectedIdx] : null;
+      valueSpan.textContent = selectedOption ? selectedOption.textContent : "";
+      trigger.setAttribute("aria-label", selectEl.getAttribute("aria-label") || "");
+      const currentVal = selectEl.value;
+      optionButtons.forEach((btn) => {
+        const isSel = btn.dataset.value === currentVal;
+        btn.classList.toggle("is-selected", isSel);
+        btn.setAttribute("aria-selected", isSel ? "true" : "false");
+      });
+    }
+
+    function positionMenu() {
+      const rect = trigger.getBoundingClientRect();
+      const viewportW = window.innerWidth;
+      const viewportH = window.innerHeight;
+      const width = Math.min(Math.max(rect.width, minMenuWidth), viewportW - 24);
+      const left = Math.max(12, Math.min(rect.left, viewportW - width - 12));
+      const spaceBelow = viewportH - rect.bottom - 10;
+      const spaceAbove = rect.top - 10;
+      const openAbove = spaceBelow < 220 && spaceAbove > spaceBelow;
+      const maxH = Math.max(140, Math.min(320, Math.floor((openAbove ? spaceAbove : spaceBelow) - 6)));
+
+      menu.style.width = `${width}px`;
+      menu.style.left = `${left}px`;
+      menu.style.maxHeight = `${maxH}px`;
+      if (openAbove) {
+        menu.dataset.placement = "top";
+        menu.style.top = "auto";
+        menu.style.bottom = `${viewportH - rect.top + 6}px`;
+      } else {
+        menu.dataset.placement = "bottom";
+        menu.style.bottom = "auto";
+        menu.style.top = `${rect.bottom + 6}px`;
+      }
+    }
+
+    function close({ returnFocus = false } = {}) {
+      if (!menu.classList.contains("is-open")) return;
+      menu.classList.remove("is-open");
+      menu.setAttribute("aria-hidden", "true");
+      trigger.setAttribute("aria-expanded", "false");
+      optionButtons.forEach((btn) => btn.classList.remove("is-focused"));
+      focusedIdx = -1;
+      if (openDropdown === api) {
+        openDropdown = null;
+      }
+      if (returnFocus) {
+        trigger.focus();
+      }
+    }
+
+    function open() {
+      if (openDropdown && openDropdown !== api) {
+        openDropdown.close();
+      }
+      syncSelected();
+      positionMenu();
+      menu.classList.add("is-open");
+      menu.setAttribute("aria-hidden", "false");
+      trigger.setAttribute("aria-expanded", "true");
+      openDropdown = api;
+      const selectedIdx = Math.max(0, selectEl.selectedIndex);
+      focusedIdx = selectedIdx;
+      requestAnimationFrame(() => {
+        const selectedBtn = optionButtons[selectedIdx];
+        if (selectedBtn) {
+          selectedBtn.scrollIntoView({ block: "nearest" });
+        }
+      });
+    }
+
+    function selectByValue(nextValue) {
+      const changed = selectEl.value !== nextValue;
+      selectEl.value = nextValue;
+      syncSelected();
+      close({ returnFocus: true });
+      if (changed) {
+        selectEl.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+    }
+
+    function rebuildOptions() {
+      menu.innerHTML = "";
+      optionButtons = [];
+      for (const opt of Array.from(selectEl.options)) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "custom-select-option";
+        btn.setAttribute("role", "option");
+        btn.dataset.value = opt.value;
+        btn.setAttribute("aria-selected", "false");
+
+        const labelSpan = document.createElement("span");
+        labelSpan.className = "custom-select-option-label";
+        labelSpan.textContent = opt.textContent;
+
+        const checkSvg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        checkSvg.setAttribute("class", "custom-select-check");
+        checkSvg.setAttribute("width", "14");
+        checkSvg.setAttribute("height", "14");
+        checkSvg.setAttribute("viewBox", "0 0 14 14");
+        checkSvg.setAttribute("fill", "none");
+        checkSvg.setAttribute("aria-hidden", "true");
+        const checkPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        checkPath.setAttribute("d", "M3 7.2L5.7 9.9L11 4.4");
+        checkPath.setAttribute("stroke", "currentColor");
+        checkPath.setAttribute("stroke-width", "1.8");
+        checkPath.setAttribute("stroke-linecap", "round");
+        checkPath.setAttribute("stroke-linejoin", "round");
+        checkSvg.appendChild(checkPath);
+
+        btn.appendChild(labelSpan);
+        btn.appendChild(checkSvg);
+        btn.addEventListener("click", () => selectByValue(opt.value));
+        menu.appendChild(btn);
+        optionButtons.push(btn);
+      }
+      syncSelected();
+    }
+
+    trigger.addEventListener("click", () => {
+      if (menu.classList.contains("is-open")) {
+        close();
+      } else {
+        open();
+      }
+    });
+
+    trigger.addEventListener("keydown", (event) => {
+      const isOpen = menu.classList.contains("is-open");
+      if (event.key === "ArrowDown") {
+        event.preventDefault();
+        if (!isOpen) open();
+        else setFocusedIndex(focusedIdx + 1);
+      } else if (event.key === "ArrowUp") {
+        event.preventDefault();
+        if (!isOpen) open();
+        else setFocusedIndex(focusedIdx - 1);
+      } else if (event.key === "Home" && isOpen) {
+        event.preventDefault();
+        setFocusedIndex(0);
+      } else if (event.key === "End" && isOpen) {
+        event.preventDefault();
+        setFocusedIndex(optionButtons.length - 1);
+      } else if ((event.key === "Enter" || event.key === " ") && isOpen) {
+        event.preventDefault();
+        const activeBtn = optionButtons[focusedIdx >= 0 ? focusedIdx : Math.max(0, selectEl.selectedIndex)];
+        if (activeBtn) selectByValue(activeBtn.dataset.value);
+        else close({ returnFocus: true });
+      } else if (event.key === "Escape" && isOpen) {
+        event.preventDefault();
+        close({ returnFocus: true });
+      } else if (event.key === "Tab" && isOpen) {
+        close();
+      }
+    });
+
+    if (labelEl) {
+      labelEl.addEventListener("click", (event) => {
+        event.preventDefault();
+        trigger.focus();
+        if (!menu.classList.contains("is-open")) open();
+      });
+    }
+
+    selectEl.addEventListener("change", syncSelected);
+
+    const api = { trigger, menu, labelEl, rebuildOptions, syncSelected, positionMenu, close };
+    customSelectRegistry.set(selectEl, api);
+    rebuildOptions();
+  }
+
+  function applyTheme(category) {
+    const themeName = activeThemeName(category);
+    const cfg = THEME_CONFIG[themeName];
+    document.documentElement.dataset.theme = themeName;
+    if (exteriorBoundaryLayer) {
+      exteriorBoundaryLayer.setStyle({ color: cfg.boundaryColor, weight: 2.0, opacity: 0.78 });
+    }
+    if (districtLayerGroup) {
+      layersByDistrict.forEach((layer) => {
+        if (layer === selectedLayer) {
+          layer.setStyle(cfg.selectedStyle);
+        } else {
+          districtLayerGroup.resetStyle(layer);
+        }
+      });
+    }
+    updateMapLegend(isPayloadAligned() ? currentIndexData : null);
+  }
 
   function formatPeriod(start, end) {
     return start === end ? String(start) : `${start}–${end}`;
   }
 
-  function currentCategory() {
-    return categoryFilter ? categoryFilter.value : "precipitation";
+  function syncCategoryButtons(category) {
+    for (const button of categoryButtons) {
+      const active = button.dataset.categoryOption === category;
+      button.classList.toggle("is-active", active);
+      button.setAttribute("aria-pressed", active ? "true" : "false");
+    }
+  }
+
+  function setDrawerOpen(isOpen) {
+    if (!filterSidebar) return;
+    if (!isOpen && openDropdown) {
+      openDropdown.close();
+    }
+    filterSidebar.classList.toggle("is-open", isOpen);
+    if (mobileFiltersBtn) {
+      mobileFiltersBtn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+    }
+    if (sidebarBackdrop) {
+      sidebarBackdrop.hidden = !isOpen;
+    }
+  }
+
+  function updateRangeIndicator() {
+    if (!startYear || !endYear) return;
+    const totalSteps = Math.max(1, startYear.options.length - 1);
+    const startIdx = Math.max(0, startYear.selectedIndex);
+    const endIdx = Math.max(startIdx, endYear.selectedIndex);
+    const leftPct = (startIdx / totalSteps) * 100;
+    const rawWidthPct = ((endIdx - startIdx) / totalSteps) * 100;
+    const widthPct = Math.max(rawWidthPct, 4);
+    const clampedLeft = Math.min(leftPct, 100 - widthPct);
+
+    if (rangeTrackFill) {
+      rangeTrackFill.style.left = `${clampedLeft}%`;
+      rangeTrackFill.style.width = `${widthPct}%`;
+    }
+    if (rangeCoverageCaption) {
+      rangeCoverageCaption.textContent = `${formatYearCoverage(Number(startYear.value), Number(endYear.value))} selected`;
+    }
   }
 
   function findIndexMeta(category, code) {
@@ -71,11 +481,20 @@
     if (value === null || value === undefined || value === "") return "No data";
     const numeric = Number(value);
     if (!Number.isFinite(numeric)) return "No data";
-    if (isCountIndex(payload) && (isAnnualPoint || (payload && payload.start_year === payload.end_year))) {
+    const aligned = payload && isPayloadAligned(payload) ? payload : null;
+    if (isCountIndex(aligned) && (isAnnualPoint || (aligned && aligned.start_year === aligned.end_year))) {
       return String(Math.round(numeric));
     }
-    const category = (payload && payload.category) || currentCategory();
+    const category = (aligned && aligned.category) || currentCategory();
     return category === "temperature" ? numeric.toFixed(2) : numeric.toFixed(1);
+  }
+
+  function formatValueWithUnit(value, payload = currentIndexData, isAnnualPoint = false) {
+    const formatted = formatValue(value, payload, isAnnualPoint);
+    if (formatted === "No data") return formatted;
+    const aligned = payload && isPayloadAligned(payload) ? payload : null;
+    const unit = (aligned && aligned.unit) || selectedIndexUnit();
+    return unit ? `${formatted} ${unit}` : formatted;
   }
 
   function populateIndexOptions(category, preferredCode) {
@@ -96,15 +515,20 @@
       "aria-label",
       category === "temperature" ? "Temperature indicator" : "Precipitation indicator"
     );
+    syncCustomSelect(indexFilter, { rebuild: true });
   }
 
   function selectedIndexLabel() {
-    return indexFilter.options[indexFilter.selectedIndex].text;
+    const option = indexFilter.selectedIndex >= 0 ? indexFilter.options[indexFilter.selectedIndex] : null;
+    return option ? option.text : indexFilter.value;
   }
 
   function selectedIndexUnit() {
-    const option = indexFilter.options[indexFilter.selectedIndex];
-    return (currentIndexData && currentIndexData.unit) || (option && option.dataset.unit) || "";
+    const option = indexFilter.selectedIndex >= 0 ? indexFilter.options[indexFilter.selectedIndex] : null;
+    if (isPayloadAligned() && currentIndexData.unit) {
+      return currentIndexData.unit;
+    }
+    return (option && option.dataset.unit) || "";
   }
 
   function formatYearCoverage(start, end, totalYears = totalDatasetYears) {
@@ -112,37 +536,68 @@
     return `${selectedCount} of ${totalYears} years`;
   }
 
+  function finiteDistrictEntries(payload) {
+    if (!payload || !payload.values) return [];
+    return Object.entries(payload.values)
+      .filter(([, val]) => val !== null && val !== undefined && val !== "" && Number.isFinite(Number(val)))
+      .map(([district, val]) => [district, Number(val)]);
+  }
+
   function getDistrictFillColor(district) {
-    if (!currentIndexData || !currentIndexData.values) return defaultStyle.fillColor;
+    const cfg = activeThemeConfig();
+    const ramp = cfg.ramp;
+    if (!isPayloadAligned() || !currentIndexData.values) return ramp[1];
     const value = currentIndexData.values[district];
-    if (value === null || value === undefined || value === "" || !Number.isFinite(Number(value))) return noDataFillColor;
-    const finiteValues = Object.values(currentIndexData.values)
-      .filter((entry) => entry !== null && entry !== undefined && entry !== "")
-      .map((entry) => Number(entry))
-      .filter((entry) => Number.isFinite(entry));
-    if (!finiteValues.length) return noDataFillColor;
+    if (value === null || value === undefined || value === "" || !Number.isFinite(Number(value))) return cfg.noDataFill;
+    const finiteValues = finiteDistrictEntries(currentIndexData).map(([, numeric]) => numeric);
+    if (!finiteValues.length) return cfg.noDataFill;
     const min = Math.min(...finiteValues);
     const max = Math.max(...finiteValues);
-    if (min === max) return colorRamp[2];
-    const ratio = (value - min) / (max - min);
-    const bucket = Math.min(colorRamp.length - 1, Math.floor(ratio * colorRamp.length));
-    return colorRamp[bucket];
+    if (min === max) return ramp[2];
+    const ratio = (Number(value) - min) / (max - min);
+    const bucket = Math.min(ramp.length - 1, Math.floor(ratio * ramp.length));
+    return ramp[bucket];
+  }
+
+  function updateMapLegend(payload) {
+    if (!legendSwatchesEl || !legendMinEl || !legendMaxEl) return;
+    const ramp = activeColorRamp();
+    legendSwatchesEl.innerHTML = "";
+    for (const hex of ramp) {
+      const swatch = document.createElement("span");
+      swatch.className = "legend-swatch";
+      swatch.style.backgroundColor = hex;
+      legendSwatchesEl.appendChild(swatch);
+    }
+
+    const activeCode = (payload && payload.index) || indexFilter.value;
+    const activeUnit = (payload && payload.unit) || selectedIndexUnit();
+    if (legendIndexTag) {
+      legendIndexTag.textContent = activeUnit ? `${activeCode} (${activeUnit})` : activeCode;
+    }
+
+    const entries = finiteDistrictEntries(payload);
+    if (!entries.length) {
+      legendMinEl.textContent = "—";
+      legendMaxEl.textContent = "—";
+      return;
+    }
+    const vals = entries.map(([, val]) => val);
+    legendMinEl.textContent = formatValueWithUnit(Math.min(...vals), payload, false);
+    legendMaxEl.textContent = formatValueWithUnit(Math.max(...vals), payload, false);
   }
 
   function styleForFeature(feature) {
-    return { ...defaultStyle, fillColor: getDistrictFillColor(feature.properties.district_name) };
+    return { ...activeThemeConfig().defaultStyle, fillColor: getDistrictFillColor(feature.properties.district_name) };
   }
 
   function tooltipContent(district) {
-    if (!currentIndexData || !currentIndexData.values || !(district in currentIndexData.values)) {
+    if (!isPayloadAligned() || !currentIndexData.values || !(district in currentIndexData.values)) {
       return district;
     }
     const value = currentIndexData.values[district];
-    const unit = currentIndexData.unit || selectedIndexUnit();
     const period = formatPeriod(currentIndexData.start_year, currentIndexData.end_year);
-    const formatted = value === null || value === undefined || value === "" || !Number.isFinite(Number(value))
-      ? "No data"
-      : `${formatValue(value, currentIndexData, false)} ${unit}`.trim();
+    const formatted = formatValueWithUnit(value, currentIndexData, false);
     return `<strong>${district}</strong><br>${currentIndexData.index} (${period}): ${formatted}`;
   }
 
@@ -152,20 +607,196 @@
       return;
     }
     let indexHtml = "";
-    if (currentIndexData && currentIndexData.values && district in currentIndexData.values) {
+    if (isPayloadAligned() && currentIndexData.values && district in currentIndexData.values) {
       const value = currentIndexData.values[district];
       const selectedYears = currentIndexData.end_year - currentIndexData.start_year + 1;
       const totalYears = currentIndexData.total_dataset_years || totalDatasetYears;
-      const unit = currentIndexData.unit || selectedIndexUnit();
       const period = formatPeriod(currentIndexData.start_year, currentIndexData.end_year);
       const isSingleYear = currentIndexData.start_year === currentIndexData.end_year;
       const mode = isSingleYear ? (isCountIndex(currentIndexData) ? "Annual count" : "Annual value") : "Average";
       const valueText = value === null || value === undefined || value === "" || !Number.isFinite(Number(value))
         ? "<strong>No data available</strong>"
-        : `<strong>${formatValue(value, currentIndexData, false)} ${unit}</strong> (${mode})`;
-      indexHtml = `<p>${selectedIndexLabel()} (${period}): ${valueText}</p><p>Year coverage: ${selectedYears} of ${totalYears} years</p>`;
+        : `<strong>${formatValueWithUnit(value, currentIndexData, false)}</strong><span>${mode}</span>`;
+      indexHtml = `<div class="detail-metric"><p>${selectedIndexLabel()} (${period})</p>${valueText}</div><p>Year coverage: ${selectedYears} of ${totalYears} years</p>`;
+    } else {
+      const period = formatPeriod(Number(startYear.value), Number(endYear.value));
+      indexHtml = `<div class="detail-metric"><p>${selectedIndexLabel()} (${period})</p><strong>—</strong><span>Loading index data</span></div>`;
     }
-    detail.innerHTML = `<p class="detail-label">District selection</p><strong>${district}</strong>${indexHtml}`;
+    detail.innerHTML = `<p class="detail-label">District selection</p><strong>${district}</strong>${indexHtml}<button type="button" class="detail-clear-btn">Clear selection</button>`;
+    const clearBtn = detail.querySelector(".detail-clear-btn");
+    if (clearBtn) {
+      clearBtn.addEventListener("click", clearSelection);
+    }
+  }
+
+  function setSummaryLoadingState(message) {
+    const start = Number(startYear.value);
+    const end = Number(endYear.value);
+    const period = formatPeriod(start, end);
+    const categoryLabel = currentCategory() === "temperature" ? "Temperature" : "Precipitation";
+    const district = regionFilter.value;
+    const indexCode = indexFilter.value;
+
+    if (summaryAvgLabel) {
+      summaryAvgLabel.textContent = district
+        ? (start === end ? "Selected District Value" : "Selected District Average")
+        : "All-District Average";
+    }
+    if (summaryAvgValue) summaryAvgValue.textContent = "—";
+    if (summaryAvgMeta) summaryAvgMeta.textContent = message || `${indexCode} · ${categoryLabel}`;
+    if (summaryMaxValue) summaryMaxValue.textContent = "—";
+    if (summaryMaxMeta) summaryMaxMeta.textContent = message || `Highest district (${categoryLabel})`;
+    if (summaryMinValue) summaryMinValue.textContent = "—";
+    if (summaryMinMeta) summaryMinMeta.textContent = message || `Lowest district (${categoryLabel})`;
+    if (summaryRangeValue) summaryRangeValue.textContent = period;
+    if (summaryRangeMeta) summaryRangeMeta.textContent = `${formatYearCoverage(start, end)} · ${categoryLabel}`;
+  }
+
+  function updateSummaryCards(payload) {
+    if (!payload) return;
+    const entries = finiteDistrictEntries(payload);
+    const period = formatPeriod(payload.start_year, payload.end_year);
+    const totalYears = payload.total_dataset_years || totalDatasetYears;
+    const totalDistricts = Array.isArray(payload.districts) ? payload.districts.length : 41;
+    const categoryLabel = payload.category === "temperature" ? "Temperature" : "Precipitation";
+
+    if (summaryRangeValue) {
+      summaryRangeValue.textContent = period;
+    }
+    if (summaryRangeMeta) {
+      summaryRangeMeta.textContent = `${formatYearCoverage(payload.start_year, payload.end_year, totalYears)} · ${categoryLabel}`;
+    }
+
+    if (payload.district) {
+      const distVal = payload.values ? payload.values[payload.district] : null;
+      if (summaryAvgLabel) {
+        summaryAvgLabel.textContent = payload.start_year === payload.end_year ? "Selected District Value" : "Selected District Average";
+      }
+      if (summaryAvgValue) {
+        summaryAvgValue.textContent = formatValueWithUnit(distVal, payload, false);
+      }
+      if (summaryAvgMeta) {
+        summaryAvgMeta.textContent = `${payload.district} · ${payload.index} (${period})`;
+      }
+    } else {
+      if (summaryAvgLabel) {
+        summaryAvgLabel.textContent = "All-District Average";
+      }
+      if (entries.length) {
+        const mean = entries.reduce((sum, [, val]) => sum + val, 0) / entries.length;
+        if (summaryAvgValue) {
+          summaryAvgValue.textContent = formatValueWithUnit(mean, payload, false);
+        }
+        if (summaryAvgMeta) {
+          summaryAvgMeta.textContent = `Across ${entries.length} of ${totalDistricts} districts · ${payload.index}`;
+        }
+      } else {
+        if (summaryAvgValue) summaryAvgValue.textContent = "No data";
+        if (summaryAvgMeta) summaryAvgMeta.textContent = `No valid ${payload.index} values in ${period}`;
+      }
+    }
+
+    if (entries.length) {
+      let maxEntry = entries[0];
+      let minEntry = entries[0];
+      for (const entry of entries) {
+        if (entry[1] > maxEntry[1]) maxEntry = entry;
+        if (entry[1] < minEntry[1]) minEntry = entry;
+      }
+      if (summaryMaxValue) summaryMaxValue.textContent = maxEntry[0];
+      if (summaryMaxMeta) summaryMaxMeta.textContent = `${formatValueWithUnit(maxEntry[1], payload, false)} · ${period}`;
+      if (summaryMinValue) summaryMinValue.textContent = minEntry[0];
+      if (summaryMinMeta) summaryMinMeta.textContent = `${formatValueWithUnit(minEntry[1], payload, false)} · ${period}`;
+    } else {
+      if (summaryMaxValue) summaryMaxValue.textContent = "No data";
+      if (summaryMaxMeta) summaryMaxMeta.textContent = "No valid district observations";
+      if (summaryMinValue) summaryMinValue.textContent = "No data";
+      if (summaryMinMeta) summaryMinMeta.textContent = "No valid district observations";
+    }
+  }
+
+  function resetInsightsToPrompt(periodText) {
+    if (insightsSubtitle) {
+      insightsSubtitle.textContent = `Select a district to compute annual peak, lowest year, and period change (${periodText}).`;
+    }
+    if (insightPeakValue) insightPeakValue.textContent = "Select a district";
+    if (insightPeakMeta) insightPeakMeta.textContent = "Annual series insights become active when a district is selected.";
+    if (insightLowValue) insightLowValue.textContent = "Select a district";
+    if (insightLowMeta) insightLowMeta.textContent = "Annual series insights become active when a district is selected.";
+    if (insightDiffValue) insightDiffValue.textContent = "Select a district";
+    if (insightDiffMeta) insightDiffMeta.textContent = "First-to-last year change is calculated from the selected district's annual series.";
+  }
+
+  function updateInsights(payload) {
+    if (!payload) return;
+    const period = formatPeriod(payload.start_year, payload.end_year);
+    const unit = payload.unit || selectedIndexUnit();
+
+    if (!payload.district || !Array.isArray(payload.time_series)) {
+      resetInsightsToPrompt(period);
+      return;
+    }
+
+    const district = payload.district;
+    const series = payload.time_series.map((entry) => {
+      const raw = entry.value;
+      const numeric = raw === null || raw === undefined || raw === "" ? null : Number(raw);
+      return {
+        year: entry.year,
+        value: numeric !== null && Number.isFinite(numeric) ? numeric : null,
+      };
+    });
+    const validPoints = series.filter((pt) => pt.value !== null);
+
+    if (insightsSubtitle) {
+      insightsSubtitle.textContent = `${district} · ${payload.index} (${period}) based on ${validPoints.length} of ${series.length} valid annual observations.`;
+    }
+
+    if (!validPoints.length) {
+      if (insightPeakValue) insightPeakValue.textContent = "No valid data";
+      if (insightPeakMeta) insightPeakMeta.textContent = `No valid ${payload.index} observations for ${district} (${period}).`;
+      if (insightLowValue) insightLowValue.textContent = "No valid data";
+      if (insightLowMeta) insightLowMeta.textContent = "Missing values are preserved and never replaced with zero.";
+      if (insightDiffValue) insightDiffValue.textContent = "Unavailable";
+      if (insightDiffMeta) insightDiffMeta.textContent = "Insufficient observations to compare first and last years.";
+      return;
+    }
+
+    let peak = validPoints[0];
+    let low = validPoints[0];
+    for (const pt of validPoints) {
+      if (pt.value > peak.value) peak = pt;
+      if (pt.value < low.value) low = pt;
+    }
+
+    if (insightPeakValue) insightPeakValue.textContent = `${peak.year} · ${formatValueWithUnit(peak.value, payload, true)}`;
+    if (insightPeakMeta) insightPeakMeta.textContent = `Highest annual ${payload.index} observed in ${district} during ${period}.`;
+    if (insightLowValue) insightLowValue.textContent = `${low.year} · ${formatValueWithUnit(low.value, payload, true)}`;
+    if (insightLowMeta) insightLowMeta.textContent = `Lowest annual ${payload.index} observed in ${district} during ${period}.`;
+
+    const firstPt = series[0];
+    const lastPt = series[series.length - 1];
+    if (firstPt.year === lastPt.year) {
+      if (insightDiffValue) insightDiffValue.textContent = `Single year (${firstPt.year})`;
+      if (insightDiffMeta) insightDiffMeta.textContent = "Select a multi-year range to compare first and last years.";
+    } else if (firstPt.value !== null && lastPt.value !== null) {
+      const diff = lastPt.value - firstPt.value;
+      const sign = diff > 0 ? "+" : (diff < 0 ? "−" : "");
+      const formattedAbs = formatValue(Math.abs(diff), payload, true);
+      const diffText = `${sign}${formattedAbs}${unit ? ` ${unit}` : ""}`;
+      if (insightDiffValue) insightDiffValue.textContent = diffText;
+      if (insightDiffMeta) {
+        insightDiffMeta.textContent = `${firstPt.year} (${formatValueWithUnit(firstPt.value, payload, true)}) → ${lastPt.year} (${formatValueWithUnit(lastPt.value, payload, true)}).`;
+      }
+    } else {
+      const missingYears = [];
+      if (firstPt.value === null) missingYears.push(firstPt.year);
+      if (lastPt.value === null) missingYears.push(lastPt.year);
+      if (insightDiffValue) insightDiffValue.textContent = "Missing boundary";
+      if (insightDiffMeta) {
+        insightDiffMeta.textContent = `Observation missing in ${missingYears.join(" and ")}; missing values are not replaced with zero.`;
+      }
+    }
   }
 
   function hideTrendChart() {
@@ -246,9 +877,11 @@
     }
 
     const category = (payload && payload.category) || currentCategory();
+    const chartTheme = activeThemeConfig(category).chart;
     const hoverFormat = isCountIndex(payload)
       ? "%{y:.0f}"
       : (category === "temperature" ? "%{y:.2f}" : "%{y:.1f}");
+
     const trace = {
       type: "scatter",
       mode: "lines+markers",
@@ -256,33 +889,47 @@
       x: years,
       y: values,
       connectgaps: false,
-      line: { color: "#2f6f9e", width: 2.2 },
-      marker: { color: "#12345a", size: 5.5 },
+      line: { color: chartTheme.lineColor, width: 2.3 },
+      marker: {
+        color: chartTheme.markerColor,
+        size: 5.5,
+        line: { color: chartTheme.markerBorder, width: 1 },
+      },
       hovertemplate: `Year %{x}<br>${indexCode}: ${hoverFormat} ${unit}<extra></extra>`,
     };
 
     const yAxisTitle = unit ? `${indexCode} (${unit})` : `${indexCode} value`;
+    const compactChart = window.innerWidth <= 560;
     const layout = {
       title: {
         text: `${district} — ${indexCode} (${period})`,
-        font: { family: "Georgia, 'Times New Roman', serif", size: 16, color: "#22313f" },
-        x: 0.02,
+        font: { family: "Inter, 'Segoe UI', system-ui, sans-serif", size: compactChart ? 13 : 15, color: chartTheme.titleColor },
+        x: 0.01,
       },
-      margin: { t: 44, r: 20, b: 52, l: 64 },
-      paper_bgcolor: "#ffffff",
-      plot_bgcolor: "#fdfcf9",
-      font: { family: "'Segoe UI', Arial, sans-serif", size: 12, color: "#22313f" },
+      margin: compactChart ? { t: 42, r: 12, b: 46, l: 52 } : { t: 46, r: 22, b: 52, l: 66 },
+      paper_bgcolor: chartTheme.paperBg,
+      plot_bgcolor: chartTheme.plotBg,
+      font: { family: "Inter, 'Segoe UI', system-ui, sans-serif", size: compactChart ? 11 : 12, color: chartTheme.tickColor },
       xaxis: {
         title: { text: "Year" },
         tickformat: "d",
-        gridcolor: "#e8eef2",
+        tickfont: { color: chartTheme.tickColor },
+        gridcolor: chartTheme.gridColor,
+        linecolor: chartTheme.lineAxisColor,
         zeroline: false,
       },
       yaxis: {
         title: { text: yAxisTitle },
-        gridcolor: "#e8eef2",
-        zerolinecolor: "#d9e0e5",
+        tickfont: { color: chartTheme.tickColor },
+        gridcolor: chartTheme.gridColor,
+        linecolor: chartTheme.lineAxisColor,
+        zerolinecolor: chartTheme.lineAxisColor,
         automargin: true,
+      },
+      hoverlabel: {
+        bgcolor: chartTheme.hoverBg,
+        bordercolor: chartTheme.hoverBorder,
+        font: { color: chartTheme.hoverText, size: 12 },
       },
       hovermode: "closest",
     };
@@ -309,6 +956,7 @@
     if (selectedLayer) districtLayerGroup.resetStyle(selectedLayer);
     selectedLayer = null;
     regionFilter.value = "";
+    syncCustomSelect(regionFilter);
     setDetail(null);
     hideTrendChart();
     updateExportHref();
@@ -321,8 +969,9 @@
     if (!districtLayer) return;
     if (selectedLayer && selectedLayer !== districtLayer) districtLayerGroup.resetStyle(selectedLayer);
     selectedLayer = districtLayer;
-    selectedLayer.setStyle(selectedStyle);
+    selectedLayer.setStyle(activeThemeConfig().selectedStyle);
     regionFilter.value = district;
+    syncCustomSelect(regionFilter);
     setDetail(district);
     updateExportHref();
     if (zoomToDistrict) map.flyToBounds(selectedLayer.getBounds(), { padding: [24, 24], maxZoom: 8, duration: 0.45 });
@@ -336,7 +985,7 @@
       layersByDistrict.set(district, districtLayer);
       districtLayer.bindTooltip(district, { sticky: true, direction: "top" });
       districtLayer.on({
-        mouseover() { if (districtLayer !== selectedLayer) districtLayer.setStyle(hoverStyle); },
+        mouseover() { if (districtLayer !== selectedLayer) districtLayer.setStyle(activeThemeConfig().hoverStyle); },
         mouseout() { if (districtLayer !== selectedLayer) districtLayerGroup.resetStyle(districtLayer); },
         click() { selectDistrict(district, true); },
       });
@@ -368,15 +1017,18 @@
   map.setMaxBounds(rajasthanBounds.pad(0.16));
 
   districtLayerGroup.addTo(map);
-  L.polyline(exteriorBoundaryLines(geojson).map((line) => line.map(([lng, lat]) => [lat, lng])), {
-    color: "#102b4b", weight: 2.7, opacity: 1, interactive: false,
-  }).addTo(map);
+  exteriorBoundaryLayer = L.polyline(
+    exteriorBoundaryLines(geojson).map((line) => line.map(([lng, lat]) => [lat, lng])),
+    { color: activeThemeConfig().boundaryColor, weight: 2.0, opacity: 0.78, interactive: false }
+  ).addTo(map);
 
   function updateStatusText(payload) {
     const label = selectedIndexLabel();
     const period = formatPeriod(payload.start_year, payload.end_year);
     const totalYears = payload.total_dataset_years || totalDatasetYears;
     const coverage = formatYearCoverage(payload.start_year, payload.end_year, totalYears);
+    filterStatus.classList.remove("is-error");
+    if (retryFetchBtn) retryFetchBtn.hidden = true;
     filterStatus.textContent = `${label} (${period}; ${coverage})`;
   }
 
@@ -412,58 +1064,217 @@
     }
   }
 
+  async function fetchJsonWithSingleRetry(url, signal) {
+    const performFetch = async () => {
+      const response = await fetch(url, {
+        signal,
+        headers: { Accept: "application/json" },
+        cache: "no-store",
+      });
+      const contentType = response.headers.get("content-type") || "";
+      let payload = null;
+      if (contentType.includes("application/json")) {
+        payload = await response.json();
+      } else {
+        const text = await response.text();
+        try {
+          payload = JSON.parse(text);
+        } catch {
+          throw new Error(`Unexpected response (${response.status}) from climate index endpoint.`);
+        }
+      }
+      if (!response.ok) {
+        throw new Error((payload && payload.error) || `API request failed (${response.status}).`);
+      }
+      return payload;
+    };
+
+    try {
+      return await performFetch();
+    } catch (error) {
+      if (error && error.name === "AbortError") {
+        throw error;
+      }
+      if (error instanceof TypeError && !signal.aborted) {
+        await new Promise((resolve) => setTimeout(resolve, 400));
+        if (!signal.aborted) {
+          return await performFetch();
+        }
+      }
+      throw error;
+    }
+  }
+
   async function refreshIndexData() {
     const start = startYear.value;
     const end = endYear.value;
     updateExportHref();
+    updateRangeIndicator();
+
+    if (activeAbortController) {
+      activeAbortController.abort();
+    }
+    const controller = new AbortController();
+    activeAbortController = controller;
+
+    if (!isPayloadAligned()) {
+      currentIndexData = null;
+      setSummaryLoadingState("Loading data...");
+      updateMapLegend(null);
+      resetInsightsToPrompt(formatPeriod(Number(start), Number(end)));
+      if (selectedLayer) {
+        setDetail(selectedLayer.feature.properties.district_name);
+      }
+      layersByDistrict.forEach((layer, district) => {
+        if (layer === selectedLayer) {
+          layer.setStyle(activeThemeConfig().selectedStyle);
+        } else {
+          districtLayerGroup.resetStyle(layer);
+        }
+        layer.setTooltipContent(district);
+      });
+    }
 
     const requestId = ++activeRequestId;
     const coverage = formatYearCoverage(Number(start), Number(end));
+    filterStatus.classList.remove("is-error");
+    if (retryFetchBtn) retryFetchBtn.hidden = true;
     filterStatus.textContent = `Loading ${selectedIndexLabel()} (${formatPeriod(Number(start), Number(end))}; ${coverage})...`;
 
     try {
-      const response = await fetch(apiUrl());
-      const payload = await response.json();
+      const payload = await fetchJsonWithSingleRetry(apiUrl(), controller.signal);
       if (requestId !== activeRequestId) return;
-      if (!response.ok) {
-        throw new Error(payload.error || "Unable to load index data.");
-      }
 
       currentIndexData = payload;
+      const themeCategory = payload.category || currentCategory();
+      applyTheme(themeCategory);
       layersByDistrict.forEach((layer, district) => {
         if (layer === selectedLayer) {
-          layer.setStyle(selectedStyle);
+          layer.setStyle(activeThemeConfig(themeCategory).selectedStyle);
         } else {
           districtLayerGroup.resetStyle(layer);
         }
         layer.setTooltipContent(tooltipContent(district));
       });
+      updateMapLegend(payload);
       updateStatusText(payload);
+      updateSummaryCards(payload);
+      updateInsights(payload);
       if (selectedLayer) {
         setDetail(selectedLayer.feature.properties.district_name);
       }
       renderTrendChart(payload);
     } catch (error) {
-      if (requestId !== activeRequestId) return;
+      if ((error && error.name === "AbortError") || requestId !== activeRequestId) return;
+      currentIndexData = null;
       hideTrendChart();
-      filterStatus.textContent = error.message || "Unable to load rainfall index data.";
+      setSummaryLoadingState("Data unavailable");
+      updateMapLegend(null);
+      resetInsightsToPrompt(formatPeriod(Number(start), Number(end)));
+      if (selectedLayer) {
+        setDetail(selectedLayer.feature.properties.district_name);
+      }
+      filterStatus.classList.add("is-error");
+      if (retryFetchBtn) retryFetchBtn.hidden = false;
+      filterStatus.textContent = error && error.message
+        ? `${error.message} — Verify the Flask server is running.`
+        : "Unable to load climate index data.";
     }
   }
 
   function resetFilters() {
     categoryFilter.value = "precipitation";
+    currentIndexData = null;
+    applyTheme("precipitation");
+    syncCategoryButtons("precipitation");
     populateIndexOptions("precipitation", "PRCP");
-    if (timePeriodFilter) timePeriodFilter.value = "historical";
+    if (timePeriodFilter) {
+      timePeriodFilter.value = "historical";
+      syncCustomSelect(timePeriodFilter);
+    }
     indexFilter.value = "PRCP";
+    syncCustomSelect(indexFilter);
     regionFilter.value = "";
+    syncCustomSelect(regionFilter);
     startYear.value = startYear.options[0].value;
     endYear.value = endYear.options[endYear.options.length - 1].value;
+    syncCustomSelect(startYear);
+    syncCustomSelect(endYear);
+    updateRangeIndicator();
     clearSelection();
   }
+
+  for (const button of categoryButtons) {
+    button.addEventListener("click", () => {
+      const nextCategory = button.dataset.categoryOption;
+      if (!nextCategory || nextCategory === categoryFilter.value) return;
+      categoryFilter.value = nextCategory;
+      syncCategoryButtons(nextCategory);
+      categoryFilter.dispatchEvent(new Event("change"));
+    });
+  }
+
+  if (mobileFiltersBtn) {
+    mobileFiltersBtn.addEventListener("click", () => {
+      const isOpen = filterSidebar && filterSidebar.classList.contains("is-open");
+      setDrawerOpen(!isOpen);
+    });
+  }
+  if (closeFiltersBtn) {
+    closeFiltersBtn.addEventListener("click", () => setDrawerOpen(false));
+  }
+  if (sidebarBackdrop) {
+    sidebarBackdrop.addEventListener("click", () => setDrawerOpen(false));
+  }
+  if (retryFetchBtn) {
+    retryFetchBtn.addEventListener("click", () => refreshIndexData());
+  }
+
+  document.addEventListener("click", (event) => {
+    if (!openDropdown) return;
+    const { trigger, menu, labelEl } = openDropdown;
+    if (
+      trigger.contains(event.target) ||
+      menu.contains(event.target) ||
+      (labelEl && labelEl.contains(event.target))
+    ) {
+      return;
+    }
+    openDropdown.close();
+  });
+
+  window.addEventListener("resize", () => {
+    if (openDropdown) openDropdown.positionMenu();
+  });
+
+  window.addEventListener(
+    "scroll",
+    (event) => {
+      if (openDropdown && event.target !== openDropdown.menu && !openDropdown.menu.contains(event.target)) {
+        openDropdown.close();
+      }
+    },
+    true
+  );
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      if (openDropdown) {
+        openDropdown.close({ returnFocus: true });
+        return;
+      }
+      if (filterSidebar && filterSidebar.classList.contains("is-open")) {
+        setDrawerOpen(false);
+      }
+    }
+  });
 
   regionFilter.addEventListener("change", () => regionFilter.value ? selectDistrict(regionFilter.value, true) : clearSelection());
   categoryFilter.addEventListener("change", () => {
     const category = currentCategory();
+    currentIndexData = null;
+    applyTheme(category);
+    syncCategoryButtons(category);
     populateIndexOptions(category, category === "temperature" ? "Tmax" : "PRCP");
     refreshIndexData();
   });
@@ -473,18 +1284,85 @@
     });
   }
   indexFilter.addEventListener("change", refreshIndexData);
-  function constrainRange() { if (Number(startYear.value) > Number(endYear.value)) endYear.value = startYear.value; }
+
+  function constrainRange() {
+    if (Number(startYear.value) > Number(endYear.value)) {
+      endYear.value = startYear.value;
+      syncCustomSelect(endYear);
+    }
+  }
+
   startYear.addEventListener("change", () => {
     constrainRange();
+    updateRangeIndicator();
     refreshIndexData();
   });
   endYear.addEventListener("change", () => {
-    if (Number(endYear.value) < Number(startYear.value)) startYear.value = endYear.value;
+    if (Number(endYear.value) < Number(startYear.value)) {
+      startYear.value = endYear.value;
+      syncCustomSelect(startYear);
+    }
+    updateRangeIndicator();
     refreshIndexData();
   });
   if (resetFiltersBtn) resetFiltersBtn.addEventListener("click", resetFilters);
-  new ResizeObserver(() => map.invalidateSize({ pan: false, debounceMoveend: true })).observe(document.getElementById("district-map"));
+
+  let mapResizeRaf = 0;
+  let lastMapWidth = 0;
+  const mapEl = document.getElementById("district-map");
+  new ResizeObserver((entries) => {
+    map.invalidateSize({ pan: false, debounceMoveend: true });
+    const width = entries[0] ? Math.round(entries[0].contentRect.width) : 0;
+    if (width && Math.abs(width - lastMapWidth) > 24) {
+      lastMapWidth = width;
+      if (!selectedLayer) {
+        cancelAnimationFrame(mapResizeRaf);
+        mapResizeRaf = requestAnimationFrame(() => {
+          map.invalidateSize({ pan: false });
+          map.fitBounds(rajasthanBounds, { padding: [18, 18], animate: false });
+        });
+      }
+    }
+  }).observe(mapEl);
+
+  if (trendChartEl) {
+    let chartResizeRaf = 0;
+    new ResizeObserver(() => {
+      if (!trendCard.hidden && !trendChartEl.hidden && window.Plotly && window.Plotly.Plots && typeof window.Plotly.Plots.resize === "function") {
+        cancelAnimationFrame(chartResizeRaf);
+        chartResizeRaf = requestAnimationFrame(() => window.Plotly.Plots.resize(trendChartEl));
+      }
+    }).observe(trendChartEl);
+  }
+
+  const desktopMedia = window.matchMedia("(min-width: 768px)");
+  if (desktopMedia && typeof desktopMedia.addEventListener === "function") {
+    desktopMedia.addEventListener("change", (event) => {
+      if (event.matches) setDrawerOpen(false);
+    });
+  }
+
+  if (heroTempImg) {
+    heroTempImg.addEventListener("error", () => {
+      heroTempImg.hidden = true;
+    });
+    heroTempImg.addEventListener("load", () => {
+      heroTempImg.hidden = false;
+    });
+  }
+
   if (exportCsvBtn) exportCsvBtn.addEventListener("click", updateExportHref);
+  enhanceSelect(indexFilter, { minMenuWidth: 292 });
+  enhanceSelect(timePeriodFilter, { minMenuWidth: 220 });
+  enhanceSelect(regionFilter, { minMenuWidth: 256 });
+  enhanceSelect(startYear, { minMenuWidth: 112 });
+  enhanceSelect(endYear, { minMenuWidth: 112 });
+  applyTheme(currentCategory());
+  syncCategoryButtons(currentCategory());
+  if (currentCategory() === "temperature" && !findIndexMeta("temperature", indexFilter.value)) {
+    populateIndexOptions("temperature", "Tmax");
+  }
+  updateRangeIndicator();
   updateExportHref();
   refreshIndexData();
 })();
