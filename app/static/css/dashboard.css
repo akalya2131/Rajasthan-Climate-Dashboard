@@ -1847,3 +1847,1620 @@ select:focus-visible,
     padding: 11px;
   }
 }
+/* =========================================
+   CLIMATE THEME BACKGROUNDS
+========================================= */
+
+/* Precipitation – Blue and Cyan */
+body.theme-precipitation {
+    background:
+        radial-gradient(ellipse at 15% 20%,
+            rgba(0, 195, 255, 0.85), transparent 45%),
+        radial-gradient(ellipse at 85% 15%,
+            rgba(0, 70, 255, 0.95), transparent 50%),
+        radial-gradient(ellipse at 75% 85%,
+            rgba(0, 220, 255, 0.8), transparent 45%),
+        linear-gradient(135deg,
+            #001b83 0%,
+            #075bea 45%,
+            #00aeea 100%);
+
+    background-attachment: fixed;
+    min-height: 100vh;
+    transition: background 0.6s ease;
+}
+
+
+/* Temperature – Orange and Red */
+body.theme-temperature {
+    background:
+        radial-gradient(ellipse at 15% 15%,
+            rgba(255, 190, 0, 0.9), transparent 45%),
+        radial-gradient(ellipse at 85% 20%,
+            rgba(255, 45, 20, 0.9), transparent 50%),
+        radial-gradient(ellipse at 65% 85%,
+            rgba(255, 135, 0, 0.85), transparent 45%),
+        linear-gradient(135deg,
+            #e83b18 0%,
+            #ff6425 50%,
+            #ff9b16 100%);
+
+    background-attachment: fixed;
+    min-height: 100vh;
+    transition: background 0.6s ease;
+}
+
+
+/* =========================================
+   LIGHT THEME CARDS
+========================================= */
+
+.stat-card,
+.summary-card,
+.chart-card,
+.filter-card,
+.dashboard-card,
+.insight-card,
+.metric-card {
+    background: rgba(255, 255, 255, 0.94);
+    color: #24344d;
+    border: 1px solid rgba(255, 255, 255, 0.75);
+    border-radius: 18px;
+    box-shadow: 0 8px 30px rgba(20, 35, 60, 0.12);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.stat-card:hover,
+.summary-card:hover,
+.chart-card:hover,
+.filter-card:hover,
+.dashboard-card:hover,
+.insight-card:hover,
+.metric-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 35px rgba(20, 35, 60, 0.18);
+}
+
+
+/* =========================================
+   CARD TEXT
+========================================= */
+
+.stat-card h1,
+.stat-card h2,
+.stat-card h3,
+.summary-card h1,
+.summary-card h2,
+.summary-card h3,
+.chart-card h2,
+.chart-card h3,
+.dashboard-card h2,
+.dashboard-card h3 {
+    color: #1e3555;
+}
+
+.stat-card p,
+.summary-card p,
+.chart-card p,
+.dashboard-card p {
+    color: #64748b;
+}
+
+
+/* =========================================
+   LIGHT INPUTS
+========================================= */
+
+select,
+input,
+.form-control {
+    background: #ffffff;
+    color: #26364d;
+    border: 1px solid #dce3ed;
+    border-radius: 9px;
+}
+
+select:focus,
+input:focus,
+.form-control:focus {
+    border-color: #4299e1;
+    box-shadow: 0 0 0 3px rgba(66, 153, 225, 0.15);
+    outline: none;
+}
+
+
+/* =========================================
+   HEADINGS ON GRADIENT BACKGROUND
+========================================= */
+
+body.theme-precipitation .page-title,
+body.theme-temperature .page-title,
+body.theme-precipitation .section-title,
+body.theme-temperature .section-title {
+    color: #ffffff;
+}
+
+
+/* =========================================
+   RESPONSIVE BACKGROUND
+========================================= */
+
+@media (max-width: 768px) {
+    body.theme-precipitation,
+    body.theme-temperature {
+        background-attachment: scroll;
+    }
+}
+/* =========================================================
+   RAJASTHAN CLIMATE DASHBOARD
+   VIBRANT GRADIENT BACKGROUNDS + LIGHT CARDS
+   Uses existing html[data-theme] switching
+========================================================= */
+
+
+/* =========================================================
+   1. PRECIPITATION — BLUE / CYAN
+========================================================= */
+
+html[data-theme="precipitation"] {
+    --bg-main: #0876E8;
+    --bg-secondary: rgba(255, 255, 255, 0.94);
+    --bg-card: #FFFFFF;
+    --bg-elevated: #F3F8FF;
+
+    --text-primary: #183451;
+    --text-secondary: #647A92;
+
+    --accent-primary: #0879D9;
+    --accent-secondary: #00A9D6;
+    --highlight: #0879D9;
+
+    --border: #DCE8F5;
+    --border-strong: #B9D2EB;
+
+    --accent-primary-soft: rgba(8, 121, 217, 0.09);
+    --accent-primary-border: rgba(8, 121, 217, 0.35);
+    --accent-secondary-soft: rgba(0, 169, 214, 0.09);
+    --accent-secondary-border: rgba(0, 169, 214, 0.3);
+    --highlight-soft: rgba(8, 121, 217, 0.08);
+
+    --badge-bg: rgba(255, 255, 255, 0.9);
+    --topbar-bg: rgba(255, 255, 255, 0.94);
+    --attribution-bg: rgba(255, 255, 255, 0.94);
+
+    --nodata-swatch: #DCE5EF;
+    --button-ink: #FFFFFF;
+    --dropdown-bg: #FFFFFF;
+
+    --dropdown-shadow: 0 15px 40px rgba(16, 53, 91, 0.16);
+    --shadow-card: 0 10px 30px rgba(15, 50, 90, 0.12);
+
+    --error-bg: #FFF2EF;
+    --error-border: #F5B6A9;
+    --error-text: #B54735;
+}
+
+
+/* =========================================================
+   2. TEMPERATURE — ORANGE / RED / GOLD
+========================================================= */
+
+html[data-theme="temperature"] {
+    --bg-main: #F45A24;
+    --bg-secondary: rgba(255, 255, 255, 0.95);
+    --bg-card: #FFFFFF;
+    --bg-elevated: #FFF8F1;
+
+    --text-primary: #452A25;
+    --text-secondary: #87665B;
+
+    --accent-primary: #E34B2E;
+    --accent-secondary: #F18A36;
+    --highlight: #D65A28;
+
+    --border: #F1DCD0;
+    --border-strong: #EBC2AA;
+
+    --accent-primary-soft: rgba(227, 75, 46, 0.09);
+    --accent-primary-border: rgba(227, 75, 46, 0.35);
+    --accent-secondary-soft: rgba(241, 138, 54, 0.1);
+    --accent-secondary-border: rgba(241, 138, 54, 0.35);
+    --highlight-soft: rgba(214, 90, 40, 0.08);
+
+    --badge-bg: rgba(255, 255, 255, 0.92);
+    --topbar-bg: rgba(255, 255, 255, 0.95);
+    --attribution-bg: rgba(255, 255, 255, 0.94);
+
+    --nodata-swatch: #F0E2D9;
+    --button-ink: #FFFFFF;
+    --dropdown-bg: #FFFFFF;
+
+    --dropdown-shadow: 0 15px 40px rgba(100, 43, 23, 0.14);
+    --shadow-card: 0 10px 30px rgba(100, 43, 23, 0.12);
+
+    --error-bg: #FFF0EC;
+    --error-border: #F2B5A6;
+    --error-text: #A93625;
+}
+
+
+/* =========================================================
+   3. MAIN GRADIENT BACKGROUNDS
+========================================================= */
+
+html {
+    min-height: 100%;
+    background-color: #0876E8;
+}
+
+html[data-theme="precipitation"] {
+    background:
+        radial-gradient(
+            ellipse at 15% 20%,
+            rgba(0, 190, 255, 0.95) 0%,
+            transparent 48%
+        ),
+        radial-gradient(
+            ellipse at 85% 15%,
+            rgba(0, 65, 230, 0.95) 0%,
+            transparent 52%
+        ),
+        radial-gradient(
+            ellipse at 70% 85%,
+            rgba(0, 220, 255, 0.85) 0%,
+            transparent 48%
+        ),
+        linear-gradient(
+            135deg,
+            #001D91 0%,
+            #0759DC 48%,
+            #00A9E8 100%
+        );
+
+    background-attachment: fixed;
+}
+
+html[data-theme="temperature"] {
+    background:
+        radial-gradient(
+            ellipse at 15% 15%,
+            rgba(255, 190, 0, 0.95) 0%,
+            transparent 48%
+        ),
+        radial-gradient(
+            ellipse at 85% 15%,
+            rgba(255, 45, 20, 0.95) 0%,
+            transparent 52%
+        ),
+        radial-gradient(
+            ellipse at 70% 85%,
+            rgba(255, 140, 0, 0.9) 0%,
+            transparent 48%
+        ),
+        linear-gradient(
+            135deg,
+            #E9361C 0%,
+            #F75B24 48%,
+            #FF9918 100%
+        );
+
+    background-attachment: fixed;
+}
+
+body {
+    background: transparent;
+    color: var(--text-primary);
+}
+
+
+/* =========================================================
+   4. LIGHT SIDEBAR
+========================================================= */
+
+.filter-sidebar {
+    background: rgba(255, 255, 255, 0.96);
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    box-shadow: 0 10px 35px rgba(20, 40, 70, 0.14);
+}
+
+.sidebar-header,
+.filter-actions {
+    border-color: var(--border);
+}
+
+.sidebar-title {
+    color: var(--text-primary);
+}
+
+
+/* =========================================================
+   5. LIGHT SUMMARY CARDS
+========================================================= */
+
+.summary-card {
+    background: #FFFFFF;
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    box-shadow: var(--shadow-card);
+}
+
+.summary-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 14px 35px rgba(20, 40, 70, 0.16);
+}
+
+.summary-value {
+    color: var(--text-primary);
+}
+
+
+/* =========================================================
+   6. LIGHT MAP / CHART / INSIGHTS CARDS
+========================================================= */
+
+.map-card,
+.trend-card,
+.insights-card {
+    background: #FFFFFF;
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    box-shadow: var(--shadow-card);
+}
+
+.section-heading h2,
+.trend-header h2 {
+    color: var(--text-primary);
+}
+
+
+/* =========================================================
+   7. INNER PANELS
+========================================================= */
+
+.district-detail,
+.insight-item,
+.insight-cell,
+.detail-metric,
+.filter-status,
+.trend-empty,
+.range-track {
+    background: var(--bg-elevated);
+    border-color: var(--border);
+    color: var(--text-secondary);
+}
+
+.district-detail strong,
+.detail-metric strong,
+.insight-value {
+    color: var(--text-primary);
+}
+
+
+/* =========================================================
+   8. DROPDOWNS AND SELECTORS
+========================================================= */
+
+.segmented-control {
+    background: #EDF3FA;
+    border-color: var(--border);
+}
+
+.segment-btn {
+    color: var(--text-secondary);
+}
+
+.segment-btn.is-active {
+    background: #FFFFFF;
+    color: var(--accent-primary);
+    border-color: var(--accent-primary-border);
+}
+
+.custom-select-trigger {
+    background: #FFFFFF;
+    color: var(--text-primary);
+    border-color: var(--border);
+}
+
+.custom-select-menu {
+    background: #FFFFFF;
+    border-color: var(--border);
+}
+
+.custom-select-option {
+    color: var(--text-primary);
+}
+
+.custom-select-option:hover,
+.custom-select-option.is-focused {
+    background: var(--accent-secondary-soft);
+}
+
+
+/* =========================================================
+   9. MAP LIGHT THEME
+========================================================= */
+
+#district-map {
+    background: #F5F9FD;
+    border-color: var(--border);
+}
+
+.leaflet-container {
+    background: #F5F9FD;
+}
+
+.leaflet-bar a,
+.leaflet-bar a:hover {
+    background: #FFFFFF;
+    color: #243B53;
+}
+
+.leaflet-tooltip {
+    background: #FFFFFF;
+    color: #243B53;
+    border-color: var(--border);
+    box-shadow: 0 5px 15px rgba(20, 40, 70, 0.15);
+}
+
+.leaflet-popup-content-wrapper {
+    background: #FFFFFF;
+    color: #243B53;
+    border-color: var(--border);
+}
+
+.leaflet-tooltip-top::before {
+    border-top-color: var(--border);
+}
+
+.district-label {
+    color: #243B53;
+    text-shadow: 0 1px 2px rgba(255, 255, 255, 0.9);
+}
+
+
+/* =========================================================
+   10. LIGHT MAP LEGEND
+========================================================= */
+
+.map-legend {
+    background: #F7FAFE;
+    border-color: var(--border);
+    color: var(--text-secondary);
+}
+
+.legend-bound {
+    color: var(--text-primary);
+}
+
+.legend-nodata-swatch {
+    border-color: var(--border);
+}
+
+
+/* =========================================================
+   11. BUTTONS
+========================================================= */
+
+.reset-button,
+.retry-button,
+.detail-clear-btn {
+    background: #FFFFFF;
+    color: var(--text-primary);
+    border-color: var(--border-strong);
+}
+
+.reset-button:hover,
+.retry-button:hover,
+.detail-clear-btn:hover {
+    background: var(--accent-primary-soft);
+    color: var(--accent-primary);
+}
+
+.export-button {
+    background: var(--accent-primary);
+    color: #FFFFFF;
+    border-color: var(--accent-primary);
+}
+
+.export-button:hover {
+    background: var(--accent-secondary);
+    color: #FFFFFF;
+    border-color: var(--accent-secondary);
+}
+
+
+/* =========================================================
+   12. HERO BADGES
+========================================================= */
+
+.hero-badge {
+    background: rgba(255, 255, 255, 0.92);
+    color: #243B53;
+    border-color: rgba(255, 255, 255, 0.7);
+}
+
+
+/* =========================================================
+   13. MOBILE TOPBAR
+========================================================= */
+
+.mobile-topbar {
+    background: var(--topbar-bg);
+    border-color: var(--border);
+}
+
+.mobile-brand {
+    color: var(--text-primary);
+}
+
+.mobile-filters-button {
+    background: #FFFFFF;
+    color: var(--accent-primary);
+}
+
+
+/* =========================================================
+   14. RESPONSIVE BACKGROUND
+========================================================= */
+
+@media (max-width: 768px) {
+    html[data-theme="precipitation"],
+    html[data-theme="temperature"] {
+        background-attachment: scroll;
+    }
+}
+/* =========================================
+   HERO BANNER – CLEAR, HIGHLIGHTED TEXT
+========================================= */
+
+/* Rajasthan Climate Dashboard */
+.hero-eyebrow {
+    color: #65CFFF !important;
+    font-size: 0.82rem;
+    font-weight: 800;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.8);
+}
+
+/* Main Climate Intelligence heading */
+.hero-content h1 {
+    color: #FFFFFF !important;
+    font-size: clamp(2.2rem, 4vw, 3.2rem);
+    font-weight: 800;
+    letter-spacing: -0.045em;
+    line-height: 1.15;
+    text-shadow:
+        0 2px 5px rgba(0, 0, 0, 0.65),
+        0 0 24px rgba(70, 180, 255, 0.25);
+}
+
+/* Hero description */
+.hero-subtitle {
+    color: #F1F7FF !important;
+    font-size: 1.05rem;
+    font-weight: 500;
+    line-height: 1.6;
+    text-shadow: 0 2px 5px rgba(0, 0, 0, 0.8);
+}
+
+/* Hero badges */
+.hero-badge {
+    background: rgba(255, 255, 255, 0.96);
+    color: #183451 !important;
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    font-weight: 700;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+/* Improve text contrast over hero image */
+.hero-overlay {
+    background:
+        linear-gradient(
+            90deg,
+            rgba(5, 15, 35, 0.82) 0%,
+            rgba(5, 15, 35, 0.52) 55%,
+            rgba(5, 15, 35, 0.12) 100%
+        ),
+        linear-gradient(
+            0deg,
+            rgba(5, 15, 35, 0.38),
+            transparent 65%
+        ) !important;
+}
+
+/* Mobile readability */
+@media (max-width: 767px) {
+    .hero-content h1 {
+        font-size: 2rem;
+    }
+
+    .hero-eyebrow {
+        font-size: 0.72rem;
+    }
+
+    .hero-subtitle {
+        font-size: 0.9rem;
+    }
+}
+
+/* =========================================================
+   HERO BANNER – CINEMATIC IMAGE ZOOM + BRIGHT SHINE
+========================================================= */
+
+/* Keep image animation smooth */
+.hero-bg-image {
+    transform: scale(1);
+    transform-origin: center center;
+    animation: heroImageZoom 18s ease-in-out infinite alternate;
+    will-change: transform;
+}
+
+/* Gentle zoom in and zoom out */
+@keyframes heroImageZoom {
+    0% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.07);
+    }
+
+    100% {
+        transform: scale(1.12);
+    }
+}
+
+/* Keep hero layers correctly arranged */
+.hero-banner {
+    isolation: isolate;
+}
+
+.hero-bg-image {
+    z-index: 0;
+}
+
+.hero-overlay {
+    z-index: 1;
+}
+
+.hero-content {
+    z-index: 3;
+}
+
+/* Moving bright shine */
+.hero-banner::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 55%;
+    height: 100%;
+
+    z-index: 2;
+    pointer-events: none;
+
+    background: linear-gradient(
+        110deg,
+        transparent 0%,
+        rgba(255, 255, 255, 0.02) 25%,
+        rgba(255, 255, 255, 0.18) 48%,
+        rgba(160, 220, 255, 0.12) 55%,
+        transparent 100%
+    );
+
+    transform: skewX(-18deg);
+    animation: heroBrightShine 8s ease-in-out infinite;
+}
+
+/* Shine travels across the hero */
+@keyframes heroBrightShine {
+    0% {
+        left: -100%;
+        opacity: 0;
+    }
+
+    12% {
+        opacity: 1;
+    }
+
+    45% {
+        left: 150%;
+        opacity: 0.8;
+    }
+
+    46% {
+        opacity: 0;
+    }
+
+    100% {
+        left: 150%;
+        opacity: 0;
+    }
+}
+
+/* Slight glowing effect around hero border */
+.hero-banner {
+    box-shadow:
+        0 10px 30px rgba(10, 35, 70, 0.16),
+        0 0 18px rgba(100, 190, 255, 0.10);
+}
+
+/* Respect reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+    .hero-bg-image,
+    .hero-banner::after {
+        animation: none !important;
+    }
+
+    .hero-bg-image {
+        transform: none;
+    }
+}
+
+
+/* =========================================================
+   RAJASTHAN CLIMATE DASHBOARD
+   RAIN + TEMPERATURE ATMOSPHERIC ANIMATIONS
+========================================================= */
+
+/* Keep dashboard content above background effects */
+body {
+    position: relative;
+    background: transparent;
+}
+
+/* =========================================================
+   1. PRECIPITATION — REALISTIC FALLING DROPLETS
+========================================================= */
+
+html[data-theme="precipitation"]::before {
+    content: "";
+    position: fixed;
+    inset: -150px 0 0;
+    z-index: 0;
+    pointer-events: none;
+
+    background-image:
+        radial-gradient(ellipse 2px 7px at 20px 30px,
+            rgba(220, 248, 255, 0.8) 50%, transparent 100%),
+        radial-gradient(ellipse 2px 8px at 75px 90px,
+            rgba(255, 255, 255, 0.65) 50%, transparent 100%),
+        radial-gradient(ellipse 1.5px 6px at 130px 45px,
+            rgba(190, 235, 255, 0.7) 50%, transparent 100%),
+        radial-gradient(ellipse 2px 8px at 175px 120px,
+            rgba(255, 255, 255, 0.7) 50%, transparent 100%),
+        radial-gradient(ellipse 1.5px 6px at 225px 65px,
+            rgba(190, 235, 255, 0.7) 50%, transparent 100%);
+
+    background-size: 250px 180px;
+    background-repeat: repeat;
+
+    opacity: 0.75;
+    animation: rainDroplets 1.3s linear infinite;
+}
+
+html[data-theme="precipitation"]::after {
+    content: "";
+    position: fixed;
+    inset: -180px 0 0;
+    z-index: 0;
+    pointer-events: none;
+
+    background-image:
+        radial-gradient(ellipse 3px 10px at 45px 45px,
+            rgba(255, 255, 255, 0.55) 50%, transparent 100%),
+        radial-gradient(ellipse 2px 8px at 150px 115px,
+            rgba(180, 235, 255, 0.55) 50%, transparent 100%),
+        radial-gradient(ellipse 2px 9px at 220px 25px,
+            rgba(255, 255, 255, 0.5) 50%, transparent 100%);
+
+    background-size: 290px 230px;
+    background-repeat: repeat;
+
+    opacity: 0.55;
+    animation: rainDroplets 2s linear infinite;
+}
+
+@keyframes rainDroplets {
+    from {
+        background-position: 0 -20px;
+    }
+
+    to {
+        background-position: -35px 230px;
+    }
+}
+
+
+/* =========================================================
+   2. TEMPERATURE — MOVING HEAT GLOW
+========================================================= */
+
+html[data-theme="temperature"]::before {
+    content: "";
+    display: block;
+    position: fixed;
+    inset: -15%;
+    z-index: 0;
+    pointer-events: none;
+
+    background:
+        radial-gradient(
+            ellipse at 15% 75%,
+            rgba(255, 215, 70, 0.65),
+            transparent 38%
+        ),
+        radial-gradient(
+            ellipse at 85% 20%,
+            rgba(255, 45, 20, 0.65),
+            transparent 42%
+        ),
+        radial-gradient(
+            ellipse at 55% 85%,
+            rgba(255, 130, 20, 0.55),
+            transparent 40%
+        );
+
+    filter: blur(35px);
+    opacity: 0.8;
+
+    animation: temperatureGlow 10s ease-in-out infinite alternate;
+}
+
+html[data-theme="temperature"]::after {
+    content: "";
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+
+    background:
+        linear-gradient(
+            0deg,
+            transparent 0%,
+            rgba(255, 225, 150, 0.08) 35%,
+            rgba(255, 255, 255, 0.12) 50%,
+            transparent 75%
+        );
+
+    background-size: 100% 200%;
+    background-repeat: no-repeat;
+
+    animation: heatShimmer 5s ease-in-out infinite;
+}
+
+@keyframes temperatureGlow {
+    0% {
+        transform: translate(-3%, 2%) scale(1);
+        opacity: 0.55;
+    }
+
+    50% {
+        transform: translate(3%, -2%) scale(1.1);
+        opacity: 0.95;
+    }
+
+    100% {
+        transform: translate(-1%, 3%) scale(1.05);
+        opacity: 0.7;
+    }
+}
+
+@keyframes heatShimmer {
+    0% {
+        background-position: 0 100%;
+        opacity: 0.25;
+    }
+
+    50% {
+        background-position: 0 0%;
+        opacity: 0.8;
+    }
+
+    100% {
+        background-position: 0 -100%;
+        opacity: 0.25;
+    }
+}
+
+
+/* =========================================================
+   3. ACCESSIBILITY
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+    html[data-theme="precipitation"]::before,
+    html[data-theme="precipitation"]::after,
+    html[data-theme="temperature"]::before,
+    html[data-theme="temperature"]::after {
+        animation: none !important;
+    }
+}
+
+/* =====================================
+   TEMPERATURE - VISIBLE HEAT WAVES
+===================================== */
+
+html[data-theme="temperature"] {
+    position: relative;
+    overflow-x: hidden;
+}
+
+html[data-theme="temperature"]::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+
+    background:
+        radial-gradient(
+            ellipse at 75% 20%,
+            rgba(255, 115, 35, 0.22),
+            transparent 45%
+        ),
+        repeating-linear-gradient(
+            0deg,
+            transparent 0px,
+            rgba(255, 170, 80, 0.10) 3px,
+            transparent 9px,
+            transparent 22px
+        );
+
+    background-size: 100% 100%, 100% 90px;
+    animation: heatWaveRise 3s ease-in-out infinite;
+    opacity: 0.8;
+}
+
+html[data-theme="temperature"]::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+
+    background:
+        radial-gradient(circle, rgba(255, 190, 90, 0.55) 1px, transparent 3px),
+        radial-gradient(circle, rgba(255, 120, 40, 0.4) 2px, transparent 4px);
+
+    background-size: 75px 95px, 120px 140px;
+    animation: heatParticles 9s linear infinite;
+    opacity: 0.65;
+}
+
+@keyframes heatWaveRise {
+    0%, 100% {
+        background-position: 0 0, 0 0;
+        filter: blur(0px);
+    }
+    50% {
+        background-position: 0 0, 0 -35px;
+        filter: blur(1.5px);
+    }
+}
+
+@keyframes heatParticles {
+    from {
+        background-position: 0 100vh, 40px 110vh;
+    }
+    to {
+        background-position: 30px -100px, 100px -150px;
+    }
+}
+
+/* Light background for 1951–2025 and 41 Districts */
+
+.summary-card {
+    background: rgba(255, 255, 255, 0.88) !important;
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    color: #263449 !important;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+    backdrop-filter: blur(12px);
+}
+
+.summary-card h3,
+.summary-card h4,
+.summary-card p,
+.summary-card span,
+.summary-card strong {
+    color: #263449 !important;
+}
+
+/* Compact transparent hero badges */
+
+.hero-banner .hero-badges > span,
+.hero-banner .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+
+    padding: 7px 13px;
+    min-height: 0;
+
+    background: rgba(255, 255, 255, 0.08) !important;
+    border: 1px solid rgba(255, 255, 255, 0.4) !important;
+    border-radius: 24px;
+
+    color: #ffffff !important;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+
+    box-shadow: none !important;
+    text-shadow: 0 1px 5px rgba(0, 0, 0, 0.8);
+
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+}
+
+/* Do not style nested text or icon spans */
+.hero-banner .hero-badges > span span {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    border-radius: 0;
+    color: inherit !important;
+    text-shadow: inherit;
+}
+
+/* Compact transparent hero badges */
+
+.hero-badges {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.hero-badges .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+
+    padding: 7px 12px;
+    border: 1px solid rgba(255, 255, 255, 0.48);
+    border-radius: 30px;
+
+    background: rgba(255, 255, 255, 0.07);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
+}
+
+.hero-badges .badge-icon {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+    color: #69dfff;
+}
+
+
+/* =========================================================
+   HERO CARD — BRIGHT DUAL CLIMATE THEMES
+   ========================================================= */
+
+/* Shared hero improvements */
+.hero-banner {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.65);
+
+    box-shadow:
+        0 12px 35px rgba(10, 35, 70, 0.18),
+        0 0 24px rgba(100, 190, 255, 0.22);
+}
+
+/* Make both background images brighter */
+.hero-bg-image {
+    filter: brightness(1.32) contrast(1.08) saturate(1.22);
+    transition:
+        opacity 0.4s ease,
+        filter 0.4s ease;
+}
+
+/* -----------------------------------------
+   PRECIPITATION — BRIGHT BLUE / CYAN
+----------------------------------------- */
+
+html[data-theme="precipitation"] .hero-overlay {
+    background:
+        linear-gradient(
+            96deg,
+            rgba(5, 25, 65, 0.52) 0%,
+            rgba(5, 35, 85, 0.32) 48%,
+            rgba(0, 75, 145, 0.08) 100%
+        ),
+        linear-gradient(
+            180deg,
+            rgba(0, 100, 180, 0.04) 0%,
+            rgba(0, 20, 65, 0.25) 100%
+        ) !important;
+}
+
+html[data-theme="precipitation"] .hero-banner {
+    border-color: rgba(105, 215, 255, 0.8);
+
+    box-shadow:
+        0 12px 35px rgba(0, 65, 150, 0.2),
+        0 0 28px rgba(0, 190, 255, 0.28);
+}
+
+/* -----------------------------------------
+   TEMPERATURE — BRIGHT ORANGE / GOLD
+----------------------------------------- */
+
+html[data-theme="temperature"] .hero-overlay {
+    background:
+        linear-gradient(
+            96deg,
+            rgba(75, 25, 5, 0.48) 0%,
+            rgba(105, 35, 5, 0.30) 48%,
+            rgba(160, 65, 10, 0.08) 100%
+        ),
+        linear-gradient(
+            180deg,
+            rgba(255, 145, 40, 0.04) 0%,
+            rgba(75, 25, 5, 0.24) 100%
+        ) !important;
+}
+
+html[data-theme="temperature"] .hero-bg-image {
+    filter: brightness(1.38) contrast(1.06) saturate(1.28);
+}
+
+html[data-theme="temperature"] .hero-banner {
+    border-color: rgba(255, 190, 115, 0.85);
+
+    box-shadow:
+        0 12px 35px rgba(120, 45, 10, 0.2),
+        0 0 28px rgba(255, 145, 55, 0.28);
+}
+
+/* -----------------------------------------
+   KEEP TEXT CLEAR AND READABLE
+----------------------------------------- */
+
+.hero-content h1,
+.hero-eyebrow,
+.hero-subtitle {
+    position: relative;
+    z-index: 3;
+    color: #FFFFFF !important;
+    text-shadow:
+        0 2px 5px rgba(0, 0, 0, 0.75),
+        0 0 14px rgba(0, 0, 0, 0.25);
+}
+
+/* Mobile overlay adjustment */
+@media (max-width: 767px) {
+    html[data-theme="precipitation"] .hero-overlay {
+        background: linear-gradient(
+            180deg,
+            rgba(5, 25, 65, 0.28) 0%,
+            rgba(5, 25, 65, 0.48) 100%
+        ) !important;
+    }
+
+    html[data-theme="temperature"] .hero-overlay {
+        background: linear-gradient(
+            180deg,
+            rgba(75, 25, 5, 0.28) 0%,
+            rgba(75, 25, 5, 0.48) 100%
+        ) !important;
+    }
+}
+/* Remove moving shine / diagonal light streak */
+.hero-banner::after {
+    display: none !important;
+    animation: none !important;
+    content: none !important;
+}
+
+/* =========================================================
+   RAJASTHAN CLIMATE DASHBOARD — SEAMLESS DESERT FOOTER
+   Automatically syncs with html[data-theme] & page background
+   ========================================================= */
+
+html[data-theme="precipitation"] {
+  --dune-back-top: #1d4ed8;
+  --dune-back-bot: #0f296e;
+  --dune-mid-lit-1: #38bdf8;
+  --dune-mid-lit-2: #0284c7;
+  --dune-mid-lit-3: #0c4a6e;
+  --dune-mid-shade-1: #075985;
+  --dune-mid-shade-2: #041d42;
+  --dune-front-lit-1: #0369a1;
+  --dune-front-lit-2: #082f49;
+  --dune-front-lit-3: #021024;
+  --dune-front-shade-1: #041e3a;
+  --dune-front-shade-2: #010917;
+  --dune-rim: #bae6fd;
+  --caravan-fill: #03152e;
+  --caravan-pack: #073366;
+}
+
+html[data-theme="temperature"] {
+  --dune-back-top: #f59e0b;
+  --dune-back-bot: #9a3412;
+  --dune-mid-lit-1: #fcd34d;
+  --dune-mid-lit-2: #d97706;
+  --dune-mid-lit-3: #92400e;
+  --dune-mid-shade-1: #b45309;
+  --dune-mid-shade-2: #451a03;
+  --dune-front-lit-1: #b45309;
+  --dune-front-lit-2: #78350f;
+  --dune-front-lit-3: #290e02;
+  --dune-front-shade-1: #5c2208;
+  --dune-front-shade-2: #1c0801;
+  --dune-rim: #fef08a;
+  --caravan-fill: #270c02;
+  --caravan-pack: #5c2108;
+}
+
+.climate-footer {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 300px;
+  overflow: hidden;
+  background: transparent; /* Dissolves seamlessly into your dashboard background */
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  margin-top: 12px;
+}
+
+.footer-top-content {
+  position: relative;
+  z-index: 5;
+  max-width: 1640px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 20px 24px 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.footer-eyebrow {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.85);
+  margin: 0 0 3px;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+
+.footer-title {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: -0.02em;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+.footer-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.footer-pill {
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  padding: 6px 13px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: #ffffff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+/* Desert Canvas Container with Top Sky Fade Mask */
+.footer-desert-stage {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 235px;
+  pointer-events: none;
+  z-index: 1;
+  -webkit-mask-image: linear-gradient(to top, #000000 72%, rgba(0, 0, 0, 0.92) 86%, transparent 100%);
+  mask-image: linear-gradient(to top, #000000 72%, rgba(0, 0, 0, 0.92) 86%, transparent 100%);
+}
+
+.desert-scene-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Caravan Silhouette Coloring */
+#rj-caravan-group .caravan-silhouette {
+  fill: var(--caravan-fill);
+  transition: fill 0.45s ease;
+}
+
+#rj-caravan-group .caravan-pack {
+  fill: var(--caravan-pack);
+  transition: fill 0.45s ease;
+}
+
+/* Bottom Attribution Bar */
+.footer-bottom-bar {
+  position: relative;
+  z-index: 5;
+  max-width: 1640px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 12px 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.76rem;
+  color: rgba(255, 255, 255, 0.9);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.65);
+}
+
+.footer-tagline {
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 0.7rem;
+}
+
+@media (max-width: 767px) {
+  .climate-footer {
+    height: 260px;
+  }
+
+  .footer-desert-stage {
+    height: 195px;
+  }
+
+  .footer-top-content {
+    padding: 16px 14px 0;
+  }
+
+  .footer-bottom-bar {
+    flex-direction: column;
+    gap: 4px;
+    text-align: center;
+    padding: 10px 14px;
+  }
+}
+/* =================================================
+   TEMPERATURE THEME — STATIC GLOWING SPOTS ONLY
+   Remove moving heat waves and line animations
+================================================= */
+
+/* Remove animated heat-wave background */
+html[data-theme="temperature"]::before {
+    animation: none !important;
+    background:
+        radial-gradient(
+            circle at 15% 25%,
+            rgba(255, 190, 0, 0.45) 0 3px,
+            transparent 5px
+        ),
+        radial-gradient(
+            circle at 35% 65%,
+            rgba(255, 120, 40, 0.40) 0 3px,
+            transparent 5px
+        ),
+        radial-gradient(
+            circle at 65% 35%,
+            rgba(255, 210, 90, 0.45) 0 3px,
+            transparent 5px
+        ),
+        radial-gradient(
+            circle at 85% 75%,
+            rgba(255, 100, 30, 0.40) 0 3px,
+            transparent 5px
+        );
+
+    background-size: 100% 100%;
+    opacity: 0.8;
+    filter: none;
+}
+
+/* Remove moving horizontal heat lines */
+html[data-theme="temperature"]::after {
+    animation: none !important;
+    background: none !important;
+    opacity: 0 !important;
+}
+
+/* Disable unused temperature animations */
+@keyframes temperatureGlow {
+    from, to {
+        transform: none;
+        opacity: 0.8;
+    }
+}
+
+@keyframes heatShimmer {
+    from, to {
+        background-position: 0 0;
+        opacity: 0;
+    }
+}
+
+@keyframes heatWaveRise {
+    from, to {
+        background-position: 0 0;
+        filter: none;
+    }
+}
+
+@keyframes heatParticles {
+    from, to {
+        background-position: 0 0;
+    }
+}
+.climate-footer {
+  position: relative;
+  overflow: hidden;
+  min-height: 220px;
+  margin-top: 2.5rem;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 2rem 1.5rem 1.4rem;
+  background: transparent;
+}
+
+.footer-video-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  /* Blends the top portion of the video seamlessly into the dashboard background */
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(0, 0, 0, 0.45) 24%,
+    rgba(0, 0, 0, 0.9) 42%,
+    #000 55%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(0, 0, 0, 0.45) 24%,
+    rgba(0, 0, 0, 0.9) 42%,
+    #000 55%
+  );
+}
+
+.footer-theme-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 65%;
+  opacity: 0;
+  transition: opacity 0.65s ease;
+}
+
+.footer-theme-video.is-active {
+  opacity: 0.92;
+}
+
+.footer-content {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.75);
+}
+
+.footer-title {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: #f8fafc;
+}
+
+.footer-meta {
+  margin: 0.3rem 0 0;
+  font-size: 0.78rem;
+  color: rgba(241, 245, 249, 0.85);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .footer-theme-video {
+    display: none;
+  }
+}
+.climate-footer {
+  position: relative;
+  overflow: hidden;
+  min-height: 260px;
+  margin-top: 2.5rem;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 3.2rem 1.5rem 1.3rem;
+  background: transparent;
+}
+
+.footer-video-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  /* Quick top fade so camel backs, humps, and heads stay clear while the top edge blends */
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(0, 0, 0, 0.35) 12%,
+    rgba(0, 0, 0, 0.85) 24%,
+    #000 34%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(0, 0, 0, 0.35) 12%,
+    rgba(0, 0, 0, 0.85) 24%,
+    #000 34%
+  );
+}
+
+.footer-theme-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* Lower values push the subject lower in the frame; higher values push it up */
+  object-position: center 44%;
+  transform: translateY(14px);
+  opacity: 0;
+  transition: opacity 0.65s ease;
+}
+
+.footer-theme-video.is-active {
+  opacity: 0.72;
+}
+
+.footer-content {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
+}
+
+.footer-title {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: #f8fafc;
+}
+
+.footer-meta {
+  margin: 0.3rem 0 0;
+  font-size: 0.78rem;
+  color: rgba(241, 245, 249, 0.85);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .footer-theme-video {
+    display: none;
+  }
+}

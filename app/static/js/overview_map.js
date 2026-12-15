@@ -405,6 +405,22 @@
     const themeName = activeThemeName(category);
     const cfg = THEME_CONFIG[themeName];
     document.documentElement.dataset.theme = themeName;
+
+    const precipVid = document.getElementById("footer-video-precipitation");
+    const tempVid = document.getElementById("footer-video-temperature");
+    if (precipVid && tempVid) {
+      const isTemp = themeName === "temperature";
+      precipVid.classList.toggle("is-active", !isTemp);
+      tempVid.classList.toggle("is-active", isTemp);
+      if (isTemp) {
+        tempVid.play().catch(() => {});
+        precipVid.pause();
+      } else {
+        precipVid.play().catch(() => {});
+        tempVid.pause();
+      }
+    }
+
     if (exteriorBoundaryLayer) {
       exteriorBoundaryLayer.setStyle({ color: cfg.boundaryColor, weight: 2.0, opacity: 0.78 });
     }
