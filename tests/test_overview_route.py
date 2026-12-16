@@ -29,7 +29,24 @@ class OverviewRouteTests(unittest.TestCase):
         self.assertIn(b"district-map", response.data)
         self.assertIn(b"category-filter", response.data)
         self.assertIn(b"time-period-filter", response.data)
-        self.assertIn(b'<option value="historical" selected>Historical</option>', response.data)
+        self.assertIn(b'id="mobile-filters-btn"', response.data)
+        self.assertIn(b'aria-controls="filter-sidebar"', response.data)
+        self.assertIn(b'id="sidebar-backdrop"', response.data)
+        self.assertIn(b'id="close-filters-btn"', response.data)
+        self.assertIn(b'id="filter-sidebar" class="filter-sidebar" aria-label="Dashboard filters" aria-hidden="true" inert', response.data)
+        rendered = response.data.decode("utf-8")
+        self.assertRegex(
+            rendered,
+            r'<option value="historical" selected>\s*Historical(?: IMD \(1951-2025\))?\s*</option>',
+        )
+        self.assertRegex(
+            rendered,
+            r'<option value="ssp245">\s*(?:Future )?SSP2-4\.5(?: \(2026-2100\))?\s*</option>',
+        )
+        self.assertRegex(
+            rendered,
+            r'<option value="ssp585">\s*(?:Future )?SSP5-8\.5(?: \(2026-2100\))?\s*</option>',
+        )
         self.assertIn(b"index-filter", response.data)
         self.assertIn(b"region-filter", response.data)
         self.assertIn(b"start-year", response.data)
@@ -113,6 +130,59 @@ class OverviewRouteTests(unittest.TestCase):
             response = client.get(query)
             self.assertEqual(400, response.status_code, msg=query)
             self.assertIn("error", response.get_json())
+
+    def test_ssp_rainfall_requests_return_scenario_specific_projection_data(self):
+        app = create_app({"TESTING": True})
+        for scenario in ("ssp245", "ssp585"):
+            response = app.test_client().get(
+                f"/api/rainfall-indices?time_period={scenario}&index=PRCP&start_year=2026&end_year=2027&district=Ajmer"
+            )
+            self.assertEqual(200, response.status_code)
+            payload = response.get_json()
+            self.assertEqual(scenario, payload["time_period"])
+            self.assertEqual(scenario, payload["scenario"])
+            self.assertEqual("ssp_daily_ensemble_rainfall", payload["source"])
+            self.assertEqual("365_day_no_leap", payload["calendar"])
+            self.assertEqual("Ajmer", payload["district"])
+            self.assertEqual(2, len(payload["time_series"]))
+
+    def test_ssp_temperature_requests_return_scenario_specific_projection_data(self):
+        response = create_app({"TESTING": True}).test_client().get(
+            "/api/temperature-indices?time_period=ssp245&index=Tmax&start_year=2026&end_year=2100"
+        )
+        self.assertEqual(200, response.status_code)
+        payload = response.get_json()
+        self.assertEqual("ssp245", payload["scenario"])
+        self.assertEqual("ssp_daily_ensemble_temperature", payload["source"])
+        self.assertEqual("2001-2025", payload["reference_period"])
+        self.assertEqual("365_day_no_leap", payload["calendar"])
+
+    def test_ssp_temperature_exports_and_filters(self):
+        client = create_app({"TESTING": True}).test_client()
+        response = client.get(
+            "/api/temperature-indices?time_period=ssp585&index=T40D&start_year=2026&end_year=2027&district=Ajmer"
+        )
+        self.assertEqual(200, response.status_code)
+        self.assertEqual(2, len(response.get_json()["time_series"]))
+        export = client.get(
+            "/api/temperature-indices/export?time_period=ssp585&index=Tmax&start_year=2026&end_year=2027&district=Ajmer"
+        )
+        self.assertEqual(200, export.status_code)
+        self.assertIn("ssp585", export.headers["Content-Disposition"])
+
+    def test_ssp_rainfall_supports_all_indices_and_projection_exports(self):
+        client = create_app({"TESTING": True}).test_client()
+        for index_code in ("PRCP", "Rx1day", "Rx3day", "Rx5day", "RD", "SDII", "Rheavy", "Rmod", "Rlight", "R95p", "R99p", "CWD", "CDD"):
+            response = client.get(
+                f"/api/rainfall-indices?time_period=ssp585&index={index_code}&start_year=2026&end_year=2026"
+            )
+            self.assertEqual(200, response.status_code, msg=index_code)
+            self.assertEqual(41, len(response.get_json()["values"]))
+        export = client.get(
+            "/api/rainfall-indices/export?time_period=ssp245&index=PRCP&start_year=2026&end_year=2027&district=Ajmer"
+        )
+        self.assertEqual(200, export.status_code)
+        self.assertIn("ssp245", export.headers["Content-Disposition"])
 
     def test_rainfall_indices_api_preserves_null_values_in_json(self):
         import tempfile

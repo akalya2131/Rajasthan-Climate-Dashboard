@@ -217,7 +217,10 @@ def test_temperature_api_routes_exports_and_ui_integration():
     html = page.data.decode("utf-8")
     assert '<option value="precipitation" selected>Precipitation</option>' in html
     assert '<option value="temperature">Temperature</option>' in html
-    assert '<option value="historical" selected>Historical</option>' in html
+    assert re.search(
+        r'<option value="historical" selected>\s*Historical(?: IMD \(1951-2025\))?\s*</option>',
+        html,
+    )
 
     # Verify visual DOM order of filters: Category -> Index -> Time Period -> Region -> Range
     cat_pos = html.index('id="category-filter"')

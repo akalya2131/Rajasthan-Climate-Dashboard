@@ -1,0 +1,200 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f5f1e9">
+
+    <title>Rajasthan Climate Intelligence</title>
+
+    <meta name="description"
+          content="Explore Rajasthan's climate through historical observations, climate indices and future projections.">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/home.css') }}">
+</head>
+
+<body>
+
+    <!-- Navigation -->
+    {% include 'partials/site_header.html' %}
+    <main>
+
+        <!-- Hero Section -->
+        <section class="hero-section">
+
+            <div class="hero-content">
+                <span class="eyebrow">
+                    CLIMATE · DATA · INTELLIGENCE
+                </span>
+
+                <h1>
+                    Understanding<br>
+                    Rajasthan's <span>Climate.</span>
+                </h1>
+
+                <p class="hero-description">
+                    Exploring the patterns, extremes and future possibilities
+                    of Rajasthan's climate through data-driven insights.
+                </p>
+
+                <a href="#explore" class="primary-button">
+                    Explore Climate Data
+                    <span aria-hidden="true">↗</span>
+                </a>
+
+                <div class="hero-note">
+                    A climate intelligence platform for Rajasthan, India.
+                </div>
+            </div>
+
+            <div class="hero-visual">
+                <video class="hero-video"
+                       autoplay
+                       muted
+                       loop
+                       playsinline
+                       poster="{{ url_for('static', filename='images/rajasthan-hero.png') }}">
+                    <source src="{{ url_for('static', filename='videos/hero-rajasthan.mp4') }}"
+                            type="video/mp4">
+                </video>
+
+                
+            </div>
+
+        </section>
+
+
+        <!-- About Section -->
+        <section class="about-section" id="about">
+
+            <div class="about-image">
+                <video autoplay muted loop playsinline
+                       preload="none"
+                       poster="{{ url_for('static', filename='images/rajasthan-hero.png') }}">
+                    <source src="{{ url_for('static', filename='videos/about-rajasthan.mp4') }}"
+                            type="video/mp4">
+                </video>
+            </div>
+
+            <div class="about-content">
+                <span class="eyebrow">ABOUT THE PLATFORM</span>
+
+                <h2>
+                    Reading the climate.<br>
+                    Understanding the future.
+                </h2>
+
+                <p>
+                    Rajasthan experiences diverse climatic conditions,
+                    from arid desert landscapes to regions with varying
+                    rainfall and temperature patterns.
+                </p>
+
+                <p>
+                    Rajasthan Climate Intelligence brings climate data
+                    together through interactive maps, historical analysis,
+                    climate indices and future scenario exploration.
+                </p>
+
+                
+            </div>
+
+        </section>
+
+
+        <!-- Climate Categories -->
+        <section class="explore-section" id="explore">
+
+            <div class="section-heading">
+                <div>
+                    <span class="eyebrow">EXPLORE THE DIMENSIONS</span>
+                    <h2>Explore Climate Dimensions</h2>
+                </div>
+
+                <p>
+                    Discover the changing patterns of rainfall and
+                    temperature across Rajasthan.
+                </p>
+            </div>
+
+
+            <div class="climate-grid">
+
+                <!-- Precipitation Card -->
+                <article class="climate-card">
+                    <div class="card-media">
+                        <video muted loop playsinline
+                               preload="none"
+                               poster="{{ url_for('static', filename='images/rajasthan-hero.png') }}">
+                            <source src="{{ url_for('static', filename='videos/precipitation-monsoon.mp4') }}"
+                                    type="video/mp4">
+                        </video>
+
+                        <span class="card-number">01</span>
+                    </div>
+
+                    <div class="card-content">
+                        <span class="card-category">WATER · RAINFALL</span>
+
+                        <h3>Precipitation</h3>
+
+                        <p>
+                            Explore rainfall distribution, precipitation
+                            extremes, historical trends and future
+                            rainfall projections.
+                        </p>
+
+                        <a href="{{ url_for('overview.index') }}?category=precipitation"
+   class="card-link">
+    View Dashboard <span>↗</span>
+</a>
+                    </div>
+                </article>
+
+
+                <!-- Temperature Card -->
+                <article class="climate-card">
+                    <div class="card-media">
+                        <video muted loop playsinline
+                               preload="none"
+                               poster="{{ url_for('static', filename='images/rajasthan-temperature-hero.png') }}">
+                            <source src="{{ url_for('static', filename='videos/temperature-heat.mp4') }}"
+                                    type="video/mp4">
+                        </video>
+
+                        <span class="card-number">02</span>
+                    </div>
+
+                    <div class="card-content">
+                        <span class="card-category">HEAT · THERMAL PATTERNS</span>
+
+                        <h3>Temperature</h3>
+
+                        <p>
+                            Examine temperature variations, heat extremes,
+                            thermal indices and future climate scenarios.
+                        </p>
+
+                        <a href="{{ url_for('overview.index') }}?category=temperature"
+   class="card-link">
+    View Dashboard <span>↗</span>
+</a>
+                    </div>
+                </article>
+
+            </div>
+
+        </section>
+
+    </main>
+
+<script src="{{ url_for('static', filename='js/site-header.js') }}"></script>
+<script src="{{ url_for('static', filename='js/home.js') }}"></script>
+</body>
+</html>

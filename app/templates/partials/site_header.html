@@ -1,0 +1,32 @@
+
+<header class="site-header">
+    <a href="{{ url_for('home.index') }}" class="brand">
+        <span class="brand-mark">RCI</span>
+        <span class="brand-name">
+            Rajasthan Climate<br>Intelligence
+        </span>
+    </a>
+
+    <button
+        type="button"
+        class="menu-toggle"
+        id="menu-toggle"
+        aria-label="Open navigation menu"
+        aria-expanded="false"
+        aria-controls="navigation-menu"
+    >
+        <span></span>
+        <span></span>
+    </button>
+
+    <nav class="navigation-menu" id="navigation-menu">
+        <a href="{{ url_for('home.index') }}">Home</a>
+        <a href="{{ url_for('home.index') }}#about">About</a>
+        <a href="{{ url_for('overview.index') }}?category=precipitation">
+            Precipitation
+        </a>
+        <a href="{{ url_for('overview.index') }}?category=temperature">
+            Temperature
+        </a>
+    </nav>
+</header>

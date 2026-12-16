@@ -148,12 +148,18 @@ class OverviewTrendChartTests(unittest.TestCase):
             "%{y:.0f}",
             "resetFilters()",
             'categoryFilter.value = "precipitation"',
-            'timePeriodFilter.value = "historical"',
+            'setYearOptions(timePeriodFilter ? timePeriodFilter.value : "historical")',
             'indexFilter.value = "PRCP"',
             'regionFilter.value = ""',
             '"Average"',
             "reset-filters-btn",
             "time-period-filter",
+            "updateReferenceBaseline",
+            "reference-baseline-note",
+            "function setDrawerOpen(isOpen)",
+            "filterSidebar.inert = !isOpen",
+            "sidebarBackdrop.hidden = !isOpen",
+            'event.key === "Escape"',
         ):
             self.assertIn(expected, source)
         self.assertNotIn("Arithmetic mean", source)

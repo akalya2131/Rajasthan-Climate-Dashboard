@@ -4,6 +4,17 @@
   const indexCatalog = indexCatalogEl ? JSON.parse(indexCatalogEl.textContent) : {};
   const detail = document.getElementById("district-detail");
   const categoryFilter = document.getElementById("category-filter");
+  // Read the requested climate category from the URL
+const requestedCategory = new URLSearchParams(window.location.search)
+    .get("category")
+    ?.toLowerCase();
+
+if (
+    categoryFilter &&
+    ["precipitation", "temperature"].includes(requestedCategory)
+) {
+    categoryFilter.value = requestedCategory;
+}
   const categoryButtons = Array.from(document.querySelectorAll("[data-category-option]"));
   const timePeriodFilter = document.getElementById("time-period-filter");
   const regionFilter = document.getElementById("region-filter");
@@ -14,6 +25,7 @@
   const endYear = document.getElementById("end-year");
   const rangeTrackFill = document.getElementById("range-track-fill");
   const rangeCoverageCaption = document.getElementById("range-coverage-caption");
+  const referenceBaselineNote = document.getElementById("reference-baseline-note");
 
   const filterSidebar = document.getElementById("filter-sidebar");
   const mobileFiltersBtn = document.getElementById("mobile-filters-btn");
@@ -40,6 +52,13 @@
   const trendSubtitle = document.getElementById("trend-subtitle");
   const trendEmpty = document.getElementById("trend-empty");
   const trendChartEl = document.getElementById("district-trend-chart");
+  
+  const scenarioComparisonCard = document.getElementById("scenario-comparison-card");
+const scenarioComparisonSubtitle = document.getElementById("scenario-comparison-subtitle");
+const scenarioComparisonStatus = document.getElementById("scenario-comparison-status");
+const scenarioComparisonChart = document.getElementById("scenario-comparison-chart");
+
+let comparisonRequestId = 0;
 
   const insightsSubtitle = document.getElementById("insights-subtitle");
   const insightPeakValue = document.getElementById("insight-peak-value");
@@ -52,7 +71,12 @@
   const exportCsvBtn = document.getElementById("export-csv-btn");
   const resetFiltersBtn = document.getElementById("reset-filters-btn");
   const heroTempImg = document.getElementById("hero-img-temperature");
-  const totalDatasetYears = startYear.options.length || 75;
+  const TIME_PERIODS = {
+    historical: { start: 1951, end: 2025 },
+    ssp245: { start: 2026, end: 2100 },
+    ssp585: { start: 2026, end: 2100 },
+  };
+  let totalDatasetYears = startYear.options.length || 75;
 
   const map = L.map("district-map", {
     center: [26.6, 73.8],
@@ -129,6 +153,7 @@
   let currentIndexData = null;
   let activeRequestId = 0;
   let activeAbortController = null;
+  let unavailableScenarioMessage = "";
 
   function currentCategory() {
     return categoryFilter ? categoryFilter.value : "precipitation";
@@ -138,6 +163,7 @@
     return Boolean(
       payload &&
       payload.category === currentCategory() &&
+      payload.time_period === (timePeriodFilter ? timePeriodFilter.value : "historical") &&
       payload.index === indexFilter.value
     );
   }
@@ -454,6 +480,8 @@
       openDropdown.close();
     }
     filterSidebar.classList.toggle("is-open", isOpen);
+    filterSidebar.inert = !isOpen;
+    filterSidebar.setAttribute("aria-hidden", isOpen ? "false" : "true");
     if (mobileFiltersBtn) {
       mobileFiltersBtn.setAttribute("aria-expanded", isOpen ? "true" : "false");
     }
@@ -479,6 +507,32 @@
     if (rangeCoverageCaption) {
       rangeCoverageCaption.textContent = `${formatYearCoverage(Number(startYear.value), Number(endYear.value))} selected`;
     }
+  }
+
+  function setYearOptions(periodKey) {
+    const period = TIME_PERIODS[periodKey] || TIME_PERIODS.historical;
+    const years = Array.from({ length: period.end - period.start + 1 }, (_, index) => period.start + index);
+    for (const select of [startYear, endYear]) {
+      select.innerHTML = "";
+      for (const year of years) {
+        const option = document.createElement("option");
+        option.value = String(year);
+        option.textContent = String(year);
+        select.appendChild(option);
+      }
+    }
+    startYear.value = String(period.start);
+    endYear.value = String(period.end);
+    totalDatasetYears = years.length;
+    syncCustomSelect(startYear, { rebuild: true });
+    syncCustomSelect(endYear, { rebuild: true });
+    updateRangeIndicator();
+  }
+
+  function updateReferenceBaseline() {
+    if (!referenceBaselineNote) return;
+    const baseline = (timePeriodFilter && timePeriodFilter.value !== "historical") ? "2001–2025" : "1951–1975";
+    referenceBaselineNote.textContent = `Reference baseline: ${baseline} ·`;
   }
 
   function findIndexMeta(category, code) {
@@ -608,6 +662,7 @@
   }
 
   function tooltipContent(district) {
+    if (unavailableScenarioMessage) return `<strong>${district}</strong><br>Projection data unavailable`;
     if (!isPayloadAligned() || !currentIndexData.values || !(district in currentIndexData.values)) {
       return district;
     }
@@ -617,33 +672,130 @@
     return `<strong>${district}</strong><br>${currentIndexData.index} (${period}): ${formatted}`;
   }
 
-  function setDetail(district) {
-    if (!district) {
-      detail.innerHTML = "<p class=\"detail-label\">District selection</p><strong>No district selected</strong><p>Showing all 41 districts on the map. Select a district on the map or in the Region filter.</p>";
-      return;
-    }
-    let indexHtml = "";
-    if (isPayloadAligned() && currentIndexData.values && district in currentIndexData.values) {
-      const value = currentIndexData.values[district];
-      const selectedYears = currentIndexData.end_year - currentIndexData.start_year + 1;
-      const totalYears = currentIndexData.total_dataset_years || totalDatasetYears;
-      const period = formatPeriod(currentIndexData.start_year, currentIndexData.end_year);
-      const isSingleYear = currentIndexData.start_year === currentIndexData.end_year;
-      const mode = isSingleYear ? (isCountIndex(currentIndexData) ? "Annual count" : "Annual value") : "Average";
-      const valueText = value === null || value === undefined || value === "" || !Number.isFinite(Number(value))
+  
+function setDetail(district) {
+  if (!district) {
+    detail.innerHTML = `
+      <p class="detail-label">District selection</p>
+      <strong>No district selected</strong>
+      <p>Showing the available districts. Select a district on the map or in the Region filter to compare historical and future scenarios.</p>
+    `;
+    return;
+  }
+
+  let indexHtml = "";
+
+  if (unavailableScenarioMessage) {
+    indexHtml = `
+      <div class="detail-metric">
+        <p>${selectedIndexLabel()}</p>
+        <strong>—</strong>
+        <span>${unavailableScenarioMessage}</span>
+      </div>
+    `;
+  } else if (
+    isPayloadAligned() &&
+    currentIndexData.values &&
+    district in currentIndexData.values
+  ) {
+    const value = currentIndexData.values[district];
+    const selectedYears =
+      currentIndexData.end_year - currentIndexData.start_year + 1;
+    const totalYears =
+      currentIndexData.total_dataset_years || totalDatasetYears;
+    const period = formatPeriod(
+      currentIndexData.start_year,
+      currentIndexData.end_year
+    );
+    const isSingleYear =
+      currentIndexData.start_year === currentIndexData.end_year;
+    const mode = isSingleYear
+      ? (isCountIndex(currentIndexData) ? "Annual count" : "Annual value")
+      : "Average";
+
+    const valueText =
+      value === null ||
+      value === undefined ||
+      value === "" ||
+      !Number.isFinite(Number(value))
         ? "<strong>No data available</strong>"
         : `<strong>${formatValueWithUnit(value, currentIndexData, false)}</strong><span>${mode}</span>`;
-      indexHtml = `<div class="detail-metric"><p>${selectedIndexLabel()} (${period})</p>${valueText}</div><p>Year coverage: ${selectedYears} of ${totalYears} years</p>`;
-    } else {
-      const period = formatPeriod(Number(startYear.value), Number(endYear.value));
-      indexHtml = `<div class="detail-metric"><p>${selectedIndexLabel()} (${period})</p><strong>—</strong><span>Loading index data</span></div>`;
-    }
-    detail.innerHTML = `<p class="detail-label">District selection</p><strong>${district}</strong>${indexHtml}<button type="button" class="detail-clear-btn">Clear selection</button>`;
-    const clearBtn = detail.querySelector(".detail-clear-btn");
-    if (clearBtn) {
-      clearBtn.addEventListener("click", clearSelection);
-    }
+
+    indexHtml = `
+      <div class="detail-metric">
+        <p>${selectedIndexLabel()} (${period})</p>
+        ${valueText}
+      </div>
+      <p>Year coverage: ${selectedYears} of ${totalYears} years</p>
+    `;
+  } else {
+    const period = formatPeriod(
+      Number(startYear.value),
+      Number(endYear.value)
+    );
+
+    indexHtml = `
+      <div class="detail-metric">
+        <p>${selectedIndexLabel()} (${period})</p>
+        <strong>—</strong>
+        <span>Loading index data</span>
+      </div>
+    `;
   }
+
+  const yearOptions = Array.from({ length: 150 }, (_, i) => {
+    const year = 1951 + i;
+    return `<option value="${year}">${year}</option>`;
+  }).join("");
+
+  detail.innerHTML = `
+    <p class="detail-label">District selection</p>
+    <strong>${district}</strong>
+
+    ${indexHtml}
+
+    <div class="comparison-controls">
+      <p class="comparison-control-label">Comparison year range</p>
+
+      <div class="comparison-year-fields">
+        <label>
+          From Year
+          <select id="comparison-start-year">
+            ${yearOptions}
+          </select>
+        </label>
+
+        <label>
+          To Year
+          <select id="comparison-end-year">
+            ${yearOptions}
+          </select>
+        </label>
+      </div>
+
+      <button
+        type="button"
+        id="scenario-comparison-btn"
+        class="comparison-button"
+      >
+        Compare Historical &amp; Future Scenarios
+      </button>
+    </div>
+
+    <button type="button" class="detail-clear-btn">
+      Clear selection
+    </button>
+  `;
+
+  detail.querySelector("#comparison-start-year").value = "1951";
+  detail.querySelector("#comparison-end-year").value = "2100";
+
+  const clearBtn = detail.querySelector(".detail-clear-btn");
+
+  if (clearBtn) {
+    clearBtn.addEventListener("click", clearSelection);
+  }
+}
 
   function setSummaryLoadingState(message) {
     const start = Number(startYear.value);
@@ -894,9 +1046,12 @@
 
     const category = (payload && payload.category) || currentCategory();
     const chartTheme = activeThemeConfig(category).chart;
-    const hoverFormat = isCountIndex(payload)
-      ? "%{y:.0f}"
-      : (category === "temperature" ? "%{y:.2f}" : "%{y:.1f}");
+    const hoverFormat = isCountIndex()
+  ? ".0f"
+  : category === "temperature"
+    ? ".2f"
+    : ".1f";
+
 
     const trace = {
       type: "scatter",
@@ -954,21 +1109,257 @@
       responsive: true,
       displayModeBar: true,
       displaylogo: false,
-      modeBarButtonsToRemove: [
-        "zoom2d",
-        "pan2d",
-        "select2d",
-        "lasso2d",
-        "autoScale2d",
-        "resetScale2d",
-        "hoverClosestCartesian",
-        "hoverCompareCartesian",
-        "toggleSpikelines",
-      ],
+      modeBarButtons: [
+  ["toImage", "zoomIn2d", "zoomOut2d"]
+],
     });
   }
 
+
+  function hideScenarioComparison() {
+    comparisonRequestId += 1;
+
+    if (scenarioComparisonCard) {
+      scenarioComparisonCard.hidden = true;
+    }
+
+    if (scenarioComparisonStatus) {
+      scenarioComparisonStatus.textContent = "";
+    }
+
+    if (
+      scenarioComparisonChart &&
+      window.Plotly &&
+      typeof window.Plotly.purge === "function"
+    ) {
+      window.Plotly.purge(scenarioComparisonChart);
+    }
+  }
+
+  async function runScenarioComparison() {
+    const district = regionFilter.value;
+    const startSelect = detail.querySelector("#comparison-start-year");
+    const endSelect = detail.querySelector("#comparison-end-year");
+
+    if (!district || district === "All Rajasthan") {
+      alert("Please select one district before comparing scenarios.");
+      return;
+    }
+
+    if (!startSelect || !endSelect) return;
+
+    const fromYear = Number(startSelect.value);
+    const toYear = Number(endSelect.value);
+
+    if (
+      !Number.isInteger(fromYear) ||
+      !Number.isInteger(toYear) ||
+      fromYear < 1951 ||
+      toYear > 2100 ||
+      fromYear > toYear
+    ) {
+      alert("Please select a valid year range between 1951 and 2100.");
+      return;
+    }
+
+    if (!window.Plotly || typeof window.Plotly.react !== "function") {
+      scenarioComparisonCard.hidden = false;
+      scenarioComparisonStatus.textContent =
+        "The chart library could not load. Please check your internet connection.";
+      return;
+    }
+
+    const requestId = ++comparisonRequestId;
+
+    scenarioComparisonCard.hidden = false;
+    scenarioComparisonStatus.textContent = "Loading scenario comparison...";
+
+    if (scenarioComparisonChart) {
+      window.Plotly.purge(scenarioComparisonChart);
+    }
+
+    const params = new URLSearchParams({
+      category: currentCategory(),
+      district: district,
+      index: indexFilter.value,
+      start_year: String(fromYear),
+      end_year: String(toYear),
+    });
+
+    try {
+      const response = await fetch(
+        `api/scenario-comparison?${params.toString()}`,
+        {
+          headers: { Accept: "application/json" },
+          cache: "no-store",
+        }
+      );
+
+      const payload = await response.json();
+
+      if (requestId !== comparisonRequestId) return;
+
+      if (!response.ok) {
+        throw new Error(payload.error || `Request failed (${response.status}).`);
+      }
+
+      const years = payload.years;
+      const category = payload.category;
+      const indexCode = payload.index;
+      const selectedOption = indexFilter.options[indexFilter.selectedIndex];
+const unit = selectedOption?.dataset.unit || "";
+      const chartTheme = activeThemeConfig(category).chart;
+
+      const traces = [
+        {
+          type: "scatter",
+          mode: "lines",
+          name: "Historical",
+          x: years,
+          y: payload.historical,
+          connectgaps: false,
+          line: { color: "#ffffff", width: 2.5 },
+          hovertemplate: `Year %{x}<br>Historical: %{y:.2f} ${unit}<extra></extra>`,
+        },
+        {
+          type: "scatter",
+          mode: "lines",
+          name: "SSP2-4.5",
+          x: years,
+          y: payload.ssp245,
+          connectgaps: false,
+          line: { color: "#2563eb", width: 2.5 },
+          hovertemplate: `Year %{x}<br>SSP2-4.5: %{y:.2f} ${unit}<extra></extra>`,
+        },
+        {
+          type: "scatter",
+          mode: "lines",
+          name: "SSP5-8.5",
+          x: years,
+          y: payload.ssp585,
+          connectgaps: false,
+          line: { color: "#dc2626", width: 2.5 },
+          hovertemplate: `Year %{x}<br>SSP5-8.5: %{y:.2f} ${unit}<extra></extra>`,
+        },
+      ];
+
+      const compactChart = window.innerWidth <= 560;
+
+      const shapes = [];
+      const annotations = [];
+
+      if (fromYear <= 2025 && toYear >= 2026) {
+        shapes.push({
+          type: "line",
+          xref: "x",
+          yref: "paper",
+          x0: 2025.5,
+          x1: 2025.5,
+          y0: 0,
+          y1: 1,
+          line: {
+            color: chartTheme.tickColor,
+            width: 1.5,
+            dash: "dash",
+          },
+        });
+
+        annotations.push({
+          x: 2025.5,
+          y: 1.06,
+          xref: "x",
+          yref: "paper",
+          text: "Historical | Future",
+          showarrow: false,
+          font: {
+            size: 10,
+            color: chartTheme.tickColor,
+          },
+        });
+      }
+
+      const layout = {
+        margin: compactChart
+          ? { t: 55, r: 12, b: 48, l: 58 }
+          : { t: 65, r: 28, b: 55, l: 72 },
+
+        paper_bgcolor: chartTheme.paperBg,
+        plot_bgcolor: chartTheme.plotBg,
+
+        font: {
+          family: "Inter, 'Segoe UI', system-ui, sans-serif",
+          size: compactChart ? 10 : 12,
+          color: chartTheme.tickColor,
+        },
+
+        xaxis: {
+          title: { text: "Year" },
+          type: "linear",
+          dtick: compactChart ? 10 : 5,
+          gridcolor: chartTheme.gridColor,
+          linecolor: chartTheme.lineAxisColor,
+          zeroline: false,
+        },
+
+        yaxis: {
+          title: {
+            text: unit ? `${indexCode} (${unit})` : indexCode,
+          },
+          gridcolor: chartTheme.gridColor,
+          linecolor: chartTheme.lineAxisColor,
+          zeroline: false,
+          automargin: true,
+        },
+
+        legend: {
+          orientation: compactChart ? "h" : "h",
+          x: 0,
+          y: compactChart ? -0.25 : -0.2,
+          font: { color: chartTheme.tickColor },
+        },
+
+        hovermode: "x unified",
+        shapes,
+        annotations,
+      };
+
+      await window.Plotly.react(
+        scenarioComparisonChart,
+        traces,
+        layout,
+        {
+          responsive: true,
+          displayModeBar: true,
+          displaylogo: false,
+          modeBarButtons: [
+  ["toImage", "zoomIn2d", "zoomOut2d"]
+],
+        }
+      );
+
+      if (requestId !== comparisonRequestId) return;
+
+      scenarioComparisonSubtitle.textContent =
+  `${payload.district} · ${selectedOption?.text || payload.index} · ${fromYear}–${toYear}`;
+
+      scenarioComparisonStatus.textContent =
+        "Historical observations and future scenario projections. Missing years are shown as gaps.";
+
+      scenarioComparisonCard.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+
+    } catch (error) {
+      if (requestId !== comparisonRequestId) return;
+
+      scenarioComparisonStatus.textContent =
+        error.message || "Unable to load scenario comparison.";
+    }
+  }
+
   function clearSelection() {
+    hideScenarioComparison();
     if (selectedLayer) districtLayerGroup.resetStyle(selectedLayer);
     selectedLayer = null;
     regionFilter.value = "";
@@ -981,6 +1372,7 @@
   }
 
   function selectDistrict(district, zoomToDistrict) {
+    hideScenarioComparison();
     const districtLayer = layersByDistrict.get(district);
     if (!districtLayer) return;
     if (selectedLayer && selectedLayer !== districtLayer) districtLayerGroup.resetStyle(selectedLayer);
@@ -1063,15 +1455,15 @@
   function apiUrl() {
     const qs = currentQueryParams().toString();
     return currentCategory() === "temperature"
-      ? `/api/temperature-indices?${qs}`
-      : `/api/rainfall-indices?${qs}`;
+      ? `api/temperature-indices?${qs}`
+      : `api/rainfall-indices?${qs}`;
   }
 
   function exportCsvUrl() {
     const qs = currentQueryParams().toString();
     return currentCategory() === "temperature"
-      ? `/api/temperature-indices/export?${qs}`
-      : `/api/rainfall-indices/export?${qs}`;
+      ? `api/temperature-indices/export?${qs}`
+      : `api/rainfall-indices/export?${qs}`;
   }
 
   function updateExportHref() {
@@ -1124,6 +1516,7 @@
   async function refreshIndexData() {
     const start = startYear.value;
     const end = endYear.value;
+    unavailableScenarioMessage = "";
     updateExportHref();
     updateRangeIndicator();
 
@@ -1184,17 +1577,27 @@
       if ((error && error.name === "AbortError") || requestId !== activeRequestId) return;
       currentIndexData = null;
       hideTrendChart();
-      setSummaryLoadingState("Data unavailable");
+      const isProjectionUnavailable = timePeriodFilter && timePeriodFilter.value !== "historical";
+      unavailableScenarioMessage = isProjectionUnavailable && error && error.message
+        ? error.message
+        : "";
+      setSummaryLoadingState(unavailableScenarioMessage || "Data unavailable");
       updateMapLegend(null);
       resetInsightsToPrompt(formatPeriod(Number(start), Number(end)));
+      if (isProjectionUnavailable) {
+        layersByDistrict.forEach((layer, district) => {
+          layer.setStyle({ ...activeThemeConfig().defaultStyle, fillColor: activeThemeConfig().noDataFill });
+          layer.setTooltipContent(tooltipContent(district));
+        });
+      }
       if (selectedLayer) {
         setDetail(selectedLayer.feature.properties.district_name);
       }
       filterStatus.classList.add("is-error");
       if (retryFetchBtn) retryFetchBtn.hidden = false;
-      filterStatus.textContent = error && error.message
+      filterStatus.textContent = unavailableScenarioMessage || (error && error.message
         ? `${error.message} — Verify the Flask server is running.`
-        : "Unable to load climate index data.";
+        : "Unable to load climate index data.");
     }
   }
 
@@ -1204,18 +1607,12 @@
     applyTheme("precipitation");
     syncCategoryButtons("precipitation");
     populateIndexOptions("precipitation", "PRCP");
-    if (timePeriodFilter) {
-      timePeriodFilter.value = "historical";
-      syncCustomSelect(timePeriodFilter);
-    }
+    if (timePeriodFilter) syncCustomSelect(timePeriodFilter);
     indexFilter.value = "PRCP";
     syncCustomSelect(indexFilter);
     regionFilter.value = "";
     syncCustomSelect(regionFilter);
-    startYear.value = startYear.options[0].value;
-    endYear.value = endYear.options[endYear.options.length - 1].value;
-    syncCustomSelect(startYear);
-    syncCustomSelect(endYear);
+    setYearOptions(timePeriodFilter ? timePeriodFilter.value : "historical");
     updateRangeIndicator();
     clearSelection();
   }
@@ -1284,9 +1681,14 @@
       }
     }
   });
-
+  detail.addEventListener("click", (event) => {
+  if (event.target.closest("#scenario-comparison-btn")) {
+    runScenarioComparison();
+  }
+});
   regionFilter.addEventListener("change", () => regionFilter.value ? selectDistrict(regionFilter.value, true) : clearSelection());
   categoryFilter.addEventListener("change", () => {
+    hideScenarioComparison();
     const category = currentCategory();
     currentIndexData = null;
     applyTheme(category);
@@ -1296,10 +1698,17 @@
   });
   if (timePeriodFilter) {
     timePeriodFilter.addEventListener("change", () => {
-      if (timePeriodFilter.value === "historical") refreshIndexData();
+      hideScenarioComparison();
+      currentIndexData = null;
+      setYearOptions(timePeriodFilter.value);
+      updateReferenceBaseline();
+      refreshIndexData();
     });
   }
-  indexFilter.addEventListener("change", refreshIndexData);
+  indexFilter.addEventListener("change", () => {
+    hideScenarioComparison();
+    refreshIndexData();
+});
 
   function constrainRange() {
     if (Number(startYear.value) > Number(endYear.value)) {
@@ -1309,11 +1718,13 @@
   }
 
   startYear.addEventListener("change", () => {
+    hideScenarioComparison();
     constrainRange();
     updateRangeIndicator();
     refreshIndexData();
   });
   endYear.addEventListener("change", () => {
+    hideScenarioComparison();
     if (Number(endYear.value) < Number(startYear.value)) {
       startYear.value = endYear.value;
       syncCustomSelect(startYear);
@@ -1379,6 +1790,7 @@
     populateIndexOptions("temperature", "Tmax");
   }
   updateRangeIndicator();
+  updateReferenceBaseline();
   updateExportHref();
   refreshIndexData();
 })();

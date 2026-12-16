@@ -14,6 +14,8 @@ import pandas as pd
 
 from app.services.geo_loader import load_crosswalk
 from app.services.temperature_indices import (
+    TEMPERATURE_COUNT_INDICES,
+    TEMPERATURE_INDEX_METADATA,
     TEMPERATURE_INDEX_NAMES,
     calculate_single_temperature_index,
 )
@@ -241,3 +243,52 @@ def _annual_values(dataset: SspTemperatureDataset, index_code: str, year: int) -
 def generate_annual_ssp_temperature_results(dataset: SspTemperatureDataset) -> dict[str, dict[int, dict[str, float | int | None]]]:
     """Generate all ten annual, district-wise temperature index outputs for one SSP scenario."""
     return {index_code: {year: _annual_values(dataset, index_code, year) for year in dataset.years} for index_code in TEMPERATURE_INDEX_NAMES}
+
+
+def calculate_ssp_temperature_indices(
+    dataset: SspTemperatureDataset,
+    index_code: str,
+    start_year: int,
+    end_year: int,
+    district: str | None = None,
+) -> dict[str, object]:
+    """Return a dashboard-compatible SSP temperature aggregate and annual series."""
+    if index_code not in TEMPERATURE_INDEX_NAMES:
+        raise ValueError(f"Unsupported temperature index: {index_code!r}.")
+    if isinstance(start_year, bool) or isinstance(end_year, bool) or not isinstance(start_year, int) or not isinstance(end_year, int):
+        raise ValueError("start_year and end_year must be integers.")
+    if start_year < dataset.years[0] or end_year > dataset.years[-1]:
+        raise ValueError(f"Years must fall within {dataset.years[0]}-{dataset.years[-1]}.")
+    if start_year > end_year:
+        raise ValueError("start_year must be less than or equal to end_year.")
+    if district is not None and district not in dataset.districts:
+        raise ValueError(f"Unknown district: {district!r}.")
+    requested_years = range(start_year, end_year + 1)
+    annual_by_year = {year: _annual_values(dataset, index_code, year) for year in requested_years}
+    is_count = index_code in TEMPERATURE_COUNT_INDICES
+    values: dict[str, float | int | None] = {}
+    valid_counts: dict[str, int] = {}
+    for name in dataset.districts:
+        valid = [annual_by_year[year][name] for year in requested_years if annual_by_year[year][name] is not None]
+        valid_counts[name] = len(valid)
+        if not valid:
+            values[name] = None
+        elif start_year == end_year and is_count:
+            values[name] = int(valid[0])
+        else:
+            values[name] = float(sum(float(value) for value in valid) / len(valid))
+    time_series = None if district is None else [
+        {"year": year, "value": annual_by_year[year][district]} for year in requested_years
+    ]
+    metadata = TEMPERATURE_INDEX_METADATA[index_code]
+    return {
+        "category": "temperature", "index": index_code, "label": metadata["label"],
+        "display_label": metadata["display_label"], "unit": metadata["unit"],
+        "is_count": bool(metadata["is_count"]), "unit_confirmed": True,
+        "unit_note": "SSP ensemble temperature input is confirmed in °C.",
+        "start_year": start_year, "end_year": end_year, "selected_years": end_year - start_year + 1,
+        "total_dataset_years": len(dataset.years), "reference_period": dataset.threshold_reference_period,
+        "aggregation": "average", "source": "ssp_daily_ensemble_temperature", "scenario": dataset.scenario,
+        "calendar": dataset.calendar, "district": district, "districts": list(dataset.districts),
+        "values": values, "valid_counts": valid_counts, "time_series": time_series,
+    }

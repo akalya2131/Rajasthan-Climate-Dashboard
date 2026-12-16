@@ -8,6 +8,7 @@ from app.services.geo_loader import load_crosswalk
 from app.services.ssp_temperature_service import (
     EXPECTED_DISTRICT_COUNT,
     _prepare_projection_frame,
+    calculate_ssp_temperature_indices,
     generate_annual_ssp_temperature_results,
     load_ssp_temperature_dataset,
 )
@@ -49,6 +50,16 @@ def test_all_ten_indices_generate_for_both_scenarios():
         assert set(results) == set(TEMPERATURE_INDEX_NAMES)
         assert all(len(results[index_code]) == 75 for index_code in TEMPERATURE_INDEX_NAMES)
         assert all(len(values) == 41 for values in results["Tmax"].values())
+
+
+def test_dashboard_payload_uses_only_the_selected_ssp_temperature_scenario():
+    dataset = load_ssp_temperature_dataset(str(ROOT), "ssp585")
+    payload = calculate_ssp_temperature_indices(dataset, "T40D", 2026, 2027, district="Ajmer")
+    assert payload["scenario"] == "ssp585"
+    assert payload["source"] == "ssp_daily_ensemble_temperature"
+    assert payload["reference_period"] == "2001-2025"
+    assert len(payload["time_series"]) == 2
+    assert payload["valid_counts"]["Ajmer"] == 2
 
 
 def test_temperature_index_boundaries_and_seasons_follow_matlab_methodology():
