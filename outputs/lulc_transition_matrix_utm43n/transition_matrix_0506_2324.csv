@@ -1,0 +1,37 @@
+﻿From_Class,To_Class,From_Code,To_Code,Transition_Type,Pixel_Count,Area_km2
+Built-up,Built-up,1,1,No Change,1326413,4159.631168
+Built-up,Agriculture,1,2,Changed,206584,647.847424
+Built-up,Forest,1,3,Changed,18211,57.109696
+Built-up,Grassland,1,4,Changed,11935,37.428160
+Built-up,Wasteland,1,5,Changed,140761,441.426496
+Built-up,Waterbody,1,6,Changed,9270,29.070720
+Agriculture,Built-up,2,1,Changed,860230,2697.681280
+Agriculture,Agriculture,2,2,No Change,64504650,202286.582400
+Agriculture,Forest,2,3,Changed,186722,585.560192
+Agriculture,Grassland,2,4,Changed,58319,182.888384
+Agriculture,Wasteland,2,5,Changed,1300350,4077.897600
+Agriculture,Waterbody,2,6,Changed,113364,355.509504
+Forest,Built-up,3,1,Changed,137137,430.061632
+Forest,Agriculture,3,2,Changed,614458,1926.940288
+Forest,Forest,3,3,No Change,7212866,22619.547776
+Forest,Grassland,3,4,Changed,7903,24.783808
+Forest,Wasteland,3,5,Changed,398474,1249.614464
+Forest,Waterbody,3,6,Changed,53288,167.111168
+Grassland,Built-up,4,1,Changed,63175,198.116800
+Grassland,Agriculture,4,2,Changed,497603,1560.483008
+Grassland,Forest,4,3,Changed,7500,23.520000
+Grassland,Grassland,4,4,No Change,944201,2961.014336
+Grassland,Wasteland,4,5,Changed,63291,198.480576
+Grassland,Waterbody,4,6,Changed,14342,44.976512
+Wasteland,Built-up,5,1,Changed,250317,784.994112
+Wasteland,Agriculture,5,2,Changed,9643193,30241.053248
+Wasteland,Forest,5,3,Changed,385773,1209.784128
+Wasteland,Grassland,5,4,Changed,53537,167.892032
+Wasteland,Wasteland,5,5,No Change,17688984,55472.653824
+Wasteland,Waterbody,5,6,Changed,203592,638.464512
+Waterbody,Built-up,6,1,Changed,36084,113.159424
+Waterbody,Agriculture,6,2,Changed,758779,2379.530944
+Waterbody,Forest,6,3,Changed,45567,142.898112
+Waterbody,Grassland,6,4,Changed,14724,46.174464
+Waterbody,Wasteland,6,5,Changed,101533,318.407488
+Waterbody,Waterbody,6,6,No Change,987678,3097.358208

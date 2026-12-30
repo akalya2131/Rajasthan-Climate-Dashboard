@@ -141,7 +141,7 @@ html[data-theme="temperature"] {
 html {
   min-width: 320px;
   width: 100%;
-  overflow-x: hidden;
+  overflow-x: clip;
   scroll-behavior: smooth;
 }
 
@@ -150,7 +150,7 @@ body {
   padding: 0;
   width: 100%;
   min-width: 320px;
-  overflow-x: hidden;
+  overflow-x: clip;
 
   background: var(--bg-main);
   color: var(--text-primary);
@@ -230,143 +230,14 @@ button:disabled {
   border: 0;
 }
 
-/* -------------------- 3. DASHBOARD TOPBAR + FILTER DRAWER -------------------- */
-
-.mobile-topbar {
-  position: sticky;
-  top: 0;
-  z-index: 900;
-
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-
-  padding: 10px 24px;
-
-  background: var(--topbar-bg);
-  border-bottom: 1px solid var(--border);
-  backdrop-filter: blur(8px);
-}
-
-.sidebar-backdrop {
-  display: block;
-
-  position: fixed;
-  inset: 0;
-  z-index: 1050;
-
-  background: rgba(4, 9, 18, 0.72);
-  backdrop-filter: blur(3px);
-}
-
-.sidebar-backdrop[hidden] {
-  display: none;
-}
-
-.mobile-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-
-  color: var(--text-primary);
-  font-size: 0.96rem;
-  font-weight: 700;
-}
-
-.brand-dot {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--accent-primary);
-}
-
-.mobile-filters-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-
-  min-height: 42px;
-  padding: 8px 14px;
-
-  border: 1px solid var(--accent-primary-border);
-  border-radius: 8px;
-
-  background: var(--bg-elevated);
-  color: var(--accent-primary);
-
-  font-size: 0.88rem;
-  font-weight: 600;
-}
-
-/* -------------------- 4. MAIN DASHBOARD LAYOUT -------------------- */
-
-.dashboard-shell {
-  width: 100%;
-  max-width: 1640px;
-
-  margin: 0 auto;
-  padding: 20px 24px 48px;
-
-  align-items: start;
-}
+/* -------------------- 3. SIDEBAR INTERNAL CONTROLS -------------------- */
+/* Core layout rules for .dashboard-shell and .filter-sidebar live in the
+   consolidated section at the end of this file. Desktop base padding/gap for
+   .dashboard-main is defined here so the responsive media queries below apply cleanly. */
 
 .dashboard-main {
-  display: flex;
-  flex-direction: column;
-
-  width: 100%;
-  min-width: 0;
-
   gap: 20px;
-}
-
-/* -------------------- 5. FILTER SIDEBAR -------------------- */
-
-.filter-sidebar {
-  position: fixed;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  z-index: 1100;
-
-  width: min(340px, 88vw);
-  min-width: 0;
-  max-height: 100vh;
-
-  overflow-y: auto;
-
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-
-  padding: 20px 18px;
-
-  background: var(--bg-secondary);
-  border: 1px solid var(--border);
-  border-radius: 0 14px 14px 0;
-
-  box-shadow: var(--shadow-card);
-
-  scrollbar-width: thin;
-  scrollbar-color: var(--border-strong) transparent;
-
-  transform: translateX(-106%);
-  transition: transform 0.24s ease;
-}
-
-.filter-sidebar.is-open {
-  transform: translateX(0);
-}
-
-.filter-sidebar::-webkit-scrollbar {
-  width: 6px;
-}
-
-.filter-sidebar::-webkit-scrollbar-thumb {
-  background: var(--border-strong);
-  border-radius: 999px;
+  padding: 20px 24px 48px;
 }
 
 .sidebar-header {
@@ -393,27 +264,6 @@ button:disabled {
 .sidebar-title {
   font-size: 1.12rem;
   font-weight: 600;
-}
-
-.sidebar-close-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-
-  width: 36px;
-  height: 36px;
-  padding: 0;
-
-  border: 1px solid var(--border);
-  border-radius: 8px;
-
-  background: var(--bg-elevated);
-  color: var(--text-primary);
-}
-
-.sidebar-close-btn:hover {
-  border-color: var(--accent-secondary);
-  color: var(--accent-secondary);
 }
 
 .sidebar-controls {
@@ -1512,8 +1362,7 @@ select:focus-visible,
 .reset-button:focus-visible,
 .retry-button:focus-visible,
 .export-button:focus-visible,
-.detail-clear-btn:focus-visible,
-.sidebar-close-btn:focus-visible {
+.detail-clear-btn:focus-visible {
   outline: 2px solid var(--accent-secondary);
   outline-offset: 3px;
 }
@@ -1521,10 +1370,6 @@ select:focus-visible,
 /* -------------------- 20. LARGE LAPTOPS -------------------- */
 
 @media (min-width: 1600px) {
-  .dashboard-shell {
-    max-width: 1800px;
-  }
-
   #district-map {
     height: 620px;
   }
@@ -1533,8 +1378,8 @@ select:focus-visible,
 /* -------------------- 21. LAPTOPS -------------------- */
 
 @media (max-width: 1199px) and (min-width: 1024px) {
-  .dashboard-shell {
-    padding: 16px;
+  .dashboard-main {
+    padding: 16px 16px 40px;
   }
 
   .summary-grid {
@@ -1557,22 +1402,10 @@ select:focus-visible,
 /* -------------------- 22. TABLETS -------------------- */
 
 @media (max-width: 1023px) {
-  .mobile-topbar {
-    padding: 10px 16px;
-  }
-
-  .dashboard-shell {
-    display: block;
-    padding: 16px;
-  }
-
   .dashboard-main {
     width: 100%;
+    padding: 16px 16px 36px;
     gap: 16px;
-  }
-
-  .filter-sidebar {
-    padding: 18px 16px 24px;
   }
 
   .map-layout {
@@ -1587,8 +1420,8 @@ select:focus-visible,
 /* -------------------- 23. SMALL TABLETS -------------------- */
 
 @media (max-width: 767px) {
-  .dashboard-shell {
-    padding: 12px;
+  .dashboard-main {
+    padding: 12px 12px 32px;
   }
 
   .hero-banner {
@@ -1666,11 +1499,8 @@ select:focus-visible,
 /* -------------------- 24. MOBILE PHONES -------------------- */
 
 @media (max-width: 480px) {
-  .dashboard-shell {
-    padding: 10px;
-  }
-
   .dashboard-main {
+    padding: 10px 10px 28px;
     gap: 13px;
   }
 
@@ -1783,8 +1613,8 @@ select:focus-visible,
 /* -------------------- 25. VERY NARROW PHONES -------------------- */
 
 @media (max-width: 360px) {
-  .dashboard-shell {
-    padding: 8px;
+  .dashboard-main {
+    padding: 8px 8px 24px;
   }
 
   .summary-grid {
@@ -1967,49 +1797,6 @@ body.theme-temperature .section-title {
 
 
 /* =========================================================
-   1. PRECIPITATION — BLUE / CYAN
-========================================================= */
-
-html[data-theme="precipitation"] {
-    --bg-main: #0876E8;
-    --bg-secondary: rgba(255, 255, 255, 0.94);
-    --bg-card: #FFFFFF;
-    --bg-elevated: #F3F8FF;
-
-    --text-primary: #183451;
-    --text-secondary: #647A92;
-
-    --accent-primary: #0879D9;
-    --accent-secondary: #00A9D6;
-    --highlight: #0879D9;
-
-    --border: #DCE8F5;
-    --border-strong: #B9D2EB;
-
-    --accent-primary-soft: rgba(8, 121, 217, 0.09);
-    --accent-primary-border: rgba(8, 121, 217, 0.35);
-    --accent-secondary-soft: rgba(0, 169, 214, 0.09);
-    --accent-secondary-border: rgba(0, 169, 214, 0.3);
-    --highlight-soft: rgba(8, 121, 217, 0.08);
-
-    --badge-bg: rgba(255, 255, 255, 0.9);
-    --topbar-bg: rgba(255, 255, 255, 0.94);
-    --attribution-bg: rgba(255, 255, 255, 0.94);
-
-    --nodata-swatch: #DCE5EF;
-    --button-ink: #FFFFFF;
-    --dropdown-bg: #FFFFFF;
-
-    --dropdown-shadow: 0 15px 40px rgba(16, 53, 91, 0.16);
-    --shadow-card: 0 10px 30px rgba(15, 50, 90, 0.12);
-
-    --error-bg: #FFF2EF;
-    --error-border: #F5B6A9;
-    --error-text: #B54735;
-}
-
-
-/* =========================================================
    2. TEMPERATURE — ORANGE / RED / GOLD
 ========================================================= */
 
@@ -2122,14 +1909,8 @@ body {
 
 
 /* =========================================================
-   4. LIGHT SIDEBAR
+   4. LIGHT SIDEBAR ACCENTS
 ========================================================= */
-
-.filter-sidebar {
-    background: rgba(255, 255, 255, 0.96);
-    border: 1px solid rgba(255, 255, 255, 0.85);
-    box-shadow: 0 10px 35px rgba(20, 40, 70, 0.14);
-}
 
 .sidebar-header,
 .filter-actions {
@@ -2347,26 +2128,7 @@ body {
 
 
 /* =========================================================
-   13. MOBILE TOPBAR
-========================================================= */
-
-.mobile-topbar {
-    background: var(--topbar-bg);
-    border-color: var(--border);
-}
-
-.mobile-brand {
-    color: var(--text-primary);
-}
-
-.mobile-filters-button {
-    background: #FFFFFF;
-    color: var(--accent-primary);
-}
-
-
-/* =========================================================
-   14. RESPONSIVE BACKGROUND
+   13. RESPONSIVE BACKGROUND
 ========================================================= */
 
 @media (max-width: 768px) {
@@ -2751,7 +2513,7 @@ html[data-theme="temperature"]::after {
 
 html[data-theme="temperature"] {
     position: relative;
-    overflow-x: hidden;
+    overflow-x: clip;
 }
 
 html[data-theme="temperature"]::before {
@@ -3431,217 +3193,17 @@ html[data-theme="temperature"]::after {
   }
 }
 
-/* Shared Rajasthan Climate Intelligence header */
-
-.site-header {
-    width: 100%;
-    min-height: 88px;
-    padding: 18px 7%;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    position: fixed;
-    top: 0;
-    left: 0;
-    z-index: 1000;
-    background: #3b2024;
-    border-bottom: 1px solid rgba(196, 154, 82, 0.28);
-}
-
-.site-header .brand {
-    display: flex;
-    align-items: center;
-    gap: 13px;
-    color: #fffcf6;
-    text-decoration: none;
-}
-
-.site-header .brand-mark {
-    width: 48px;
-    height: 48px;
-    display: grid;
-    place-items: center;
-    border: 1px solid #c49a52;
-    border-radius: 50%;
-    color: #d6b36b;
-    font-family: "Playfair Display", Georgia, serif;
-    font-size: 15px;
-    font-weight: 700;
-    letter-spacing: 1px;
-}
-
-.site-header .brand-name {
-    color: #fffcf6;
-    font-family: "DM Sans", Arial, sans-serif;
-    font-size: 14px;
-    font-weight: 700;
-    line-height: 1.35;
-}
-
-.site-header .menu-toggle {
-    width: 46px;
-    height: 46px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    gap: 7px;
-    border: 1px solid rgba(255, 252, 246, 0.35);
-    border-radius: 50%;
-    background: transparent;
-    cursor: pointer;
-}
-
-.site-header .menu-toggle span {
-    width: 17px;
-    height: 1.5px;
-    background: #d6b36b;
-    transition: transform 0.3s ease;
-}
-
-.site-header .menu-toggle.active span:first-child {
-    transform: translateY(4.25px) rotate(45deg);
-}
-
-.site-header .menu-toggle.active span:last-child {
-    transform: translateY(-4.25px) rotate(-45deg);
-}
-
-.site-header .navigation-menu {
-    position: absolute;
-    top: 75px;
-    right: 7%;
-    width: 230px;
-    padding: 12px;
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-    background: #3b2024;
-    border: 1px solid rgba(196, 154, 82, 0.3);
-    box-shadow: 0 18px 45px rgba(35, 20, 18, 0.24);
-    border-radius: 5px;
-    opacity: 0;
-    visibility: hidden;
-    transform: translateY(-8px);
-    transition: 0.25s ease;
-}
-
-.site-header .navigation-menu.open {
-    opacity: 1;
-    visibility: visible;
-    transform: translateY(0);
-}
-
-.site-header .navigation-menu a {
-    padding: 13px 14px;
-    color: #fffcf6;
-    font-size: 13px;
-    text-decoration: none;
-    transition: background 0.2s ease, color 0.2s ease;
-}
-
-.site-header .navigation-menu a:hover {
-    background: rgba(196, 154, 82, 0.16);
-    color: #e0bd79;
-}
-
-/* Keep dashboard content below the fixed header */
+/* Keep dashboard content below the shared fixed header (styled in site-header.css) */
 
 body {
-    padding-top: 88px;
+    padding-top: var(--site-header-height, 88px);
 }
 
 @media (max-width: 600px) {
-    .site-header {
-        min-height: 75px;
-        padding: 14px 5%;
-    }
-
-    .site-header .brand-mark {
-        width: 42px;
-        height: 42px;
-    }
-
-    .site-header .brand-name {
-        font-size: 12px;
-    }
-
-    .site-header .navigation-menu {
-        top: 67px;
-        right: 5%;
-    }
-
     body {
-        padding-top: 75px;
+        padding-top: var(--site-header-height, 75px);
     }
 }
-/* Keep only the Filters button in the mobile topbar */
-.mobile-topbar {
-    justify-content: flex-end;
-    background: transparent;
-    border: none;
-    box-shadow: none;
-}
-
-.mobile-brand {
-    display: none;
-}
-.filter-sidebar {
-  position: fixed;
-  top: 0;
-  bottom: 0;
-  right: 0;
-  left: auto;
-  z-index: 1100;
-
-  width: min(340px, 88vw);
-  min-width: 0;
-  max-height: 100vh;
-
-  overflow-y: auto;
-
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-
-  padding: 20px 18px;
-
-  background: var(--bg-secondary);
-  border: 1px solid var(--border);
-  border-radius: 14px 0 0 14px;
-
-  box-shadow: var(--shadow-card);
-
-  scrollbar-width: thin;
-  scrollbar-color: var(--border-strong) transparent;
-
-  transform: translateX(106%);
-  transition: transform 0.24s ease;
-}
-
-.filter-sidebar.is-open {
-  transform: translateX(0);
-}
-
-.filter-sidebar::-webkit-scrollbar {
-  width: 6px;
-}
-
-.filter-sidebar::-webkit-scrollbar-thumb {
-  background: var(--border-strong);
-  border-radius: 999px;
-}
-
-.sidebar-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-
-  padding-bottom: 14px;
-  border-bottom: 1px solid var(--border);
-}
-
 /* Historical vs Future Scenario Comparison */
 
 .scenario-comparison-card {
@@ -3729,4 +3291,1542 @@ body {
     .scenario-comparison-chart {
         height: 340px;
     }
+}
+
+/* Category-specific map cursors */
+
+/* Precipitation: uploaded blue water drop PNG */
+#district-map.map-cursor-precipitation,
+#district-map.map-cursor-precipitation * {
+    cursor: url("../images/precipitation-cursor.png") 24 2, auto !important;
+}
+
+/* Temperature: uploaded thermometer PNG */
+#district-map.map-cursor-temperature,
+#district-map.map-cursor-temperature * {
+    cursor: url("../images/temperature-cursor.png") 24 2, auto !important;
+}
+/* Reset map view button */
+
+.reset-map-control {
+    border: none !important;
+    box-shadow: none !important;
+}
+
+.reset-map-button {
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 8px;
+    background: #172941;
+    color: #F1F5F9;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.reset-map-button svg {
+    width: 19px;
+    height: 19px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.reset-map-button:hover {
+    background: #2563eb;
+    transform: scale(1.05);
+}
+
+.reset-map-button:focus-visible {
+    outline: 2px solid #38BDF8;
+    outline-offset: 2px;
+}
+
+/* =========================================
+   DASHBOARD COLLAPSIBLE FILTER LAYOUT
+   Single source of truth for shell, sidebar,
+   header alignment, and responsive behavior
+========================================= */
+
+:root {
+    --site-header-height: 88px;
+    --sidebar-width: 270px;
+}
+
+@media (max-width: 1279px) {
+    :root {
+        --sidebar-width: 250px;
+    }
+}
+
+@media (max-width: 1023px) {
+    :root {
+        --sidebar-width: 240px;
+    }
+}
+
+@media (max-width: 600px) {
+    :root {
+        --site-header-height: 75px;
+        --sidebar-width: clamp(190px, 46vw, 240px);
+    }
+}
+
+.dashboard-shell {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    min-height: calc(100vh - var(--site-header-height));
+    min-height: calc(100dvh - var(--site-header-height));
+    margin: 0;
+    padding: 0;
+    gap: 0;
+}
+
+/* Reserved left column spacer matching the fixed sidebar width in flex layout */
+.dashboard-shell::before {
+    content: "";
+    display: block;
+    flex: 0 0 var(--sidebar-width);
+    width: var(--sidebar-width);
+    max-width: var(--sidebar-width);
+    min-width: 0;
+    pointer-events: none;
+
+    transition:
+        width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+        max-width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+        flex-basis 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Sidebar is pinned directly below the fixed maroon header down to the viewport bottom */
+.dashboard-shell .filter-sidebar {
+    position: fixed;
+    top: var(--site-header-height);
+    bottom: 0;
+    left: 0;
+    z-index: 20;
+
+    display: flex;
+    flex-direction: column;
+    width: var(--sidebar-width);
+    max-width: var(--sidebar-width);
+    min-width: 0;
+    height: auto;
+    max-height: none;
+
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+
+    background: rgba(255, 255, 255, 0.96);
+    border: 0;
+    border-right: 1px solid var(--border);
+    border-radius: 0;
+    box-shadow: none;
+
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: none;
+
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
+
+    transition:
+        width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+        max-width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+        border-right-color 0.2s ease,
+        opacity 0.2s ease,
+        visibility 0s linear 0s;
+}
+
+.dashboard-shell .filter-sidebar::-webkit-scrollbar {
+    width: 6px;
+}
+
+.dashboard-shell .filter-sidebar::-webkit-scrollbar-thumb {
+    background: var(--border-strong);
+    border-radius: 999px;
+}
+
+/* Inner filter content flows naturally; only #filter-sidebar scrolls vertically */
+.dashboard-shell .filter-sidebar-inner {
+    position: static;
+    top: auto;
+
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+
+    width: var(--sidebar-width);
+    min-width: var(--sidebar-width);
+    height: auto;
+    max-height: none;
+    padding: 18px 14px 22px;
+    overflow: visible;
+}
+
+.dashboard-shell .segment-btn {
+    padding: 8px 6px;
+    font-size: 0.81rem;
+}
+
+.dashboard-shell .custom-select-trigger {
+    padding: 8px 10px;
+    font-size: 0.85rem;
+}
+
+/* Main dashboard smoothly occupies all remaining horizontal space */
+.dashboard-shell .dashboard-main {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 0%;
+
+    width: 0;
+    min-width: 0;
+    overflow-x: clip;
+}
+
+/* Keep the footer video aligned beside the fixed sidebar when open */
+.climate-footer {
+    margin-left: 0;
+    width: 100%;
+    transition:
+        margin-left 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+        width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dashboard-shell:not(.sidebar-collapsed) ~ .climate-footer {
+    margin-left: var(--sidebar-width);
+    width: calc(100% - var(--sidebar-width));
+}
+
+/* Collapsed sidebar leaves zero width, reserved space, padding, border, or blank area */
+.dashboard-shell.sidebar-collapsed::before {
+    flex-basis: 0;
+    width: 0;
+    max-width: 0;
+}
+
+.dashboard-shell.sidebar-collapsed .filter-sidebar {
+    width: 0;
+    max-width: 0;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border-right-width: 0;
+    border-right-color: transparent;
+    overflow: hidden;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+
+    transition:
+        width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+        max-width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+        border-right-color 0.2s ease,
+        opacity 0.16s ease,
+        visibility 0s linear 0.28s;
+}
+
+/* Keep cards and map spacious while keeping sidebar on the left at all widths */
+@media (max-width: 1199px) {
+    .dashboard-shell:not(.sidebar-collapsed) .map-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 1023px) {
+    .dashboard-shell .filter-sidebar-inner {
+        padding: 16px 14px 20px;
+    }
+
+    .dashboard-shell .segment-btn {
+        padding: 8px 4px;
+        font-size: 0.8rem;
+    }
+
+    .dashboard-shell .custom-select-trigger {
+        padding: 8px 10px;
+        font-size: 0.84rem;
+    }
+
+    .dashboard-shell:not(.sidebar-collapsed) .summary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .dashboard-shell:not(.sidebar-collapsed) .insights-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 640px) {
+    .dashboard-shell .filter-sidebar-inner {
+        padding: 14px 10px 18px;
+    }
+
+    .dashboard-shell .segmented-control {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .dashboard-shell:not(.sidebar-collapsed) .summary-grid,
+    .dashboard-shell:not(.sidebar-collapsed) .insights-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* Dedicated left-side dashboard filter sidebar toggle */
+.dashboard-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    width: 100%;
+    min-width: 0;
+    margin-bottom: -4px;
+}
+
+.filter-sidebar-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+
+    width: 42px;
+    height: 42px;
+    padding: 0;
+
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    border-radius: 10px;
+
+    background: rgba(255, 255, 255, 0.94);
+    color: var(--text-primary);
+    box-shadow: var(--shadow-card);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+
+    transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease,
+        box-shadow 0.2s ease,
+        transform 0.16s ease;
+}
+
+.filter-sidebar-toggle:hover {
+    background: #FFFFFF;
+    border-color: var(--accent-primary-border);
+    color: var(--accent-primary);
+    box-shadow: 0 8px 22px rgba(15, 35, 65, 0.16);
+}
+
+.filter-sidebar-toggle:active {
+    transform: scale(0.96);
+}
+
+.filter-sidebar-toggle:focus-visible {
+    outline: 2px solid var(--accent-secondary);
+    outline-offset: 3px;
+}
+
+.filter-sidebar-toggle.active {
+    background: #FFFFFF;
+    border-color: var(--accent-primary-border);
+    color: var(--accent-primary);
+}
+
+.filter-toggle-icon {
+    position: relative;
+    display: block;
+    width: 18px;
+    height: 14px;
+}
+
+.filter-toggle-icon span {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    border-radius: 999px;
+    background: currentColor;
+    transform-origin: center;
+    transition:
+        top 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.18s ease;
+}
+
+.filter-toggle-icon span:nth-child(1) {
+    top: 0;
+}
+
+.filter-toggle-icon span:nth-child(2) {
+    top: 6px;
+}
+
+.filter-toggle-icon span:nth-child(3) {
+    top: 12px;
+}
+
+.filter-sidebar-toggle.active .filter-toggle-icon span:nth-child(1) {
+    top: 6px;
+    transform: rotate(45deg);
+}
+
+.filter-sidebar-toggle.active .filter-toggle-icon span:nth-child(2) {
+    opacity: 0;
+    transform: scaleX(0);
+}
+
+.filter-sidebar-toggle.active .filter-toggle-icon span:nth-child(3) {
+    top: 6px;
+    transform: rotate(-45deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dashboard-shell::before,
+    .dashboard-shell .filter-sidebar,
+    .dashboard-shell.sidebar-collapsed .filter-sidebar,
+    .dashboard-shell .filter-sidebar-inner,
+    .climate-footer,
+    .filter-sidebar-toggle,
+    .filter-toggle-icon span {
+        transition: none;
+    }
+}
+
+/* Disable precipitation falling droplets */
+html[data-theme="precipitation"]::before,
+html[data-theme="precipitation"]::after {
+    content: none !important;
+    animation: none !important;
+}
+
+/* =========================================================
+   LIGHT PREMIUM CLIMATE INTELLIGENCE - FINAL OVERRIDES
+   Precipitation: Atmospheric Blue
+   Temperature: Warm Research Orange
+   ========================================================= */
+
+/* ---------- 1. PRECIPITATION: LIGHT BLUE ---------- */
+
+html[data-theme="precipitation"] {
+    --bg-main: #EEF5FC;
+    --bg-secondary: #E5EFF9;
+    --bg-card: #FFFFFF;
+    --bg-elevated: #F5F9FE;
+
+    --text-primary: #203B59;
+    --text-secondary: #607B98;
+
+    --accent-primary: #477EAE;
+    --accent-secondary: #729FC8;
+    --highlight: #A5BED8;
+
+    --border: #D9E6F2;
+    --border-strong: #BDD2E5;
+
+    --accent-primary-soft: rgba(71, 126, 174, 0.10);
+    --accent-primary-border: rgba(71, 126, 174, 0.28);
+    --accent-secondary-soft: rgba(114, 159, 200, 0.12);
+    --accent-secondary-border: rgba(114, 159, 200, 0.28);
+    --highlight-soft: rgba(165, 190, 216, 0.18);
+
+    --badge-bg: rgba(255, 255, 255, 0.92);
+    --topbar-bg: #FFFFFF;
+    --attribution-bg: rgba(255, 255, 255, 0.96);
+
+    --hero-subtitle-color: #526F8C;
+    --nodata-swatch: #E5EDF5;
+    --button-ink: #FFFFFF;
+    --dropdown-bg: #FFFFFF;
+
+    --dropdown-shadow: 0 8px 24px rgba(38, 73, 108, 0.10);
+    --shadow-card: 0 5px 18px rgba(48, 83, 119, 0.07);
+
+    --error-bg: #FFF3EF;
+    --error-border: #F0C9BC;
+    --error-text: #A64C39;
+
+    --hero-overlay: linear-gradient(
+        110deg,
+        rgba(239, 247, 255, 0.94),
+        rgba(230, 241, 252, 0.78)
+    );
+
+    --hero-overlay-mobile: linear-gradient(
+        180deg,
+        rgba(239, 247, 255, 0.88),
+        rgba(230, 241, 252, 0.96)
+    );
+}
+
+/* ---------- 2. TEMPERATURE: LIGHT WARM ORANGE ---------- */
+
+html[data-theme="temperature"] {
+    --bg-main: #FBF3EC;
+    --bg-secondary: #F8EDE3;
+    --bg-card: #FFFFFF;
+    --bg-elevated: #FFF8F2;
+
+    --text-primary: #573A2D;
+    --text-secondary: #896B59;
+
+    --accent-primary: #C47A48;
+    --accent-secondary: #DE9B69;
+    --highlight: #E8B58D;
+
+    --border: #F0DED0;
+    --border-strong: #E7C7AE;
+
+    --accent-primary-soft: rgba(196, 122, 72, 0.10);
+    --accent-primary-border: rgba(196, 122, 72, 0.28);
+    --accent-secondary-soft: rgba(222, 155, 105, 0.12);
+    --accent-secondary-border: rgba(222, 155, 105, 0.28);
+    --highlight-soft: rgba(232, 181, 141, 0.18);
+
+    --badge-bg: rgba(255, 255, 255, 0.94);
+    --topbar-bg: #FFFFFF;
+    --attribution-bg: rgba(255, 255, 255, 0.96);
+
+    --hero-subtitle-color: #795C49;
+    --nodata-swatch: #F2E8DF;
+    --button-ink: #FFFFFF;
+    --dropdown-bg: #FFFFFF;
+
+    --dropdown-shadow: 0 8px 24px rgba(112, 69, 39, 0.09);
+    --shadow-card: 0 5px 18px rgba(112, 69, 39, 0.07);
+
+    --error-bg: #FFF3EF;
+    --error-border: #F0C9BC;
+    --error-text: #A64C39;
+
+    --hero-overlay: linear-gradient(
+        110deg,
+        rgba(255, 247, 239, 0.95),
+        rgba(252, 237, 223, 0.80)
+    );
+
+    --hero-overlay-mobile: linear-gradient(
+        180deg,
+        rgba(255, 247, 239, 0.90),
+        rgba(252, 237, 223, 0.97)
+    );
+}
+
+/* ---------- 3. PAGE BACKGROUNDS ---------- */
+
+html[data-theme="precipitation"],
+html[data-theme="temperature"] {
+    min-height: 100%;
+    background: var(--bg-main) !important;
+    background-attachment: initial !important;
+}
+
+body.theme-precipitation,
+body.theme-temperature {
+    min-height: 100vh;
+    background: var(--bg-main) !important;
+    background-image: none !important;
+    color: var(--text-primary);
+    transition: background-color 0.25s ease;
+}
+
+.dashboard-shell {
+    background: transparent !important;
+}
+
+/* ---------- 4. REMOVE DECORATIVE ATMOSPHERIC EFFECTS ---------- */
+
+html[data-theme="precipitation"]::before,
+html[data-theme="precipitation"]::after,
+html[data-theme="temperature"]::before,
+html[data-theme="temperature"]::after {
+    content: none !important;
+    display: none !important;
+    animation: none !important;
+    background: none !important;
+    opacity: 0 !important;
+    filter: none !important;
+}
+
+/* ---------- 5. ANALYTICAL CARDS ---------- */
+
+.summary-card,
+.map-card,
+.trend-card,
+.insights-card,
+.stat-card,
+.chart-card,
+.filter-card,
+.dashboard-card,
+.insight-card,
+.metric-card {
+    background: #FFFFFF !important;
+    color: var(--text-primary);
+    border: 1px solid var(--border) !important;
+    box-shadow: 0 4px 16px rgba(35, 58, 82, 0.055) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
+}
+
+.summary-card:hover,
+.map-card:hover,
+.trend-card:hover,
+.insights-card:hover,
+.stat-card:hover,
+.chart-card:hover,
+.filter-card:hover,
+.dashboard-card:hover,
+.insight-card:hover,
+.metric-card:hover {
+    transform: none !important;
+    box-shadow: 0 7px 22px rgba(35, 58, 82, 0.085) !important;
+    border-color: var(--border-strong) !important;
+}
+
+.summary-value,
+.section-heading h2,
+.trend-header h2,
+.sidebar-title {
+    color: var(--text-primary);
+}
+
+/* ---------- 6. FILTER SIDEBAR ---------- */
+
+.filter-sidebar {
+    background: #FFFFFF !important;
+    border-right: 1px solid var(--border) !important;
+    box-shadow: 3px 0 16px rgba(35, 58, 82, 0.035) !important;
+}
+
+.sidebar-header,
+.filter-actions {
+    border-color: var(--border) !important;
+}
+
+.district-detail,
+.insight-item,
+.insight-cell,
+.detail-metric,
+.filter-status,
+.trend-empty,
+.range-track {
+    background: var(--bg-elevated) !important;
+    border-color: var(--border) !important;
+    color: var(--text-primary);
+}
+
+/* ---------- 7. HERO BANNER ---------- */
+
+.hero-banner {
+    background: var(--bg-elevated) !important;
+    border: 1px solid var(--border) !important;
+    box-shadow: 0 7px 22px rgba(35, 58, 82, 0.07) !important;
+}
+
+.hero-bg-image {
+    opacity: 0.13 !important;
+    filter: saturate(0.65) brightness(1.08) !important;
+}
+
+.hero-overlay {
+    background: var(--hero-overlay) !important;
+}
+
+.hero-content h1,
+.hero-eyebrow,
+.hero-subtitle {
+    color: var(--text-primary) !important;
+    text-shadow: none !important;
+}
+
+.hero-subtitle {
+    color: var(--hero-subtitle-color) !important;
+}
+
+/* ---------- 8. FORM CONTROLS ---------- */
+
+.filter-sidebar input,
+.filter-sidebar select,
+.filter-sidebar textarea {
+    background-color: #FFFFFF;
+    color: var(--text-primary);
+    border-color: var(--border-strong);
+}
+
+.filter-sidebar input:focus,
+.filter-sidebar select:focus,
+.filter-sidebar textarea:focus {
+    border-color: var(--accent-primary);
+    box-shadow: 0 0 0 3px var(--accent-primary-soft);
+    outline: none;
+}
+
+/* ---------- 9. THEME-SPECIFIC ACCENTS ---------- */
+
+html[data-theme="precipitation"] .summary-card,
+html[data-theme="precipitation"] .map-card,
+html[data-theme="precipitation"] .trend-card,
+html[data-theme="precipitation"] .insights-card {
+    --card-theme-accent: #477EAE;
+}
+
+html[data-theme="temperature"] .summary-card,
+html[data-theme="temperature"] .map-card,
+html[data-theme="temperature"] .trend-card,
+html[data-theme="temperature"] .insights-card {
+    --card-theme-accent: #C47A48;
+}
+
+/* ---------- 10. KEEP THE EXISTING SHARED HEADER ---------- */
+/* site-header.css is intentionally not modified. */
+
+/* ---------- 11. ACCESSIBILITY ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+    .summary-card,
+    .map-card,
+    .trend-card,
+    .insights-card,
+    .hero-banner {
+        transition: none !important;
+    }
+}
+
+/* =========================================================
+   BRIGHT PREMIUM CLIMATE PALETTE
+   Stronger blue and orange with elegant light backgrounds
+   ========================================================= */
+
+/* PRECIPITATION — BRIGHT BLUE */
+
+html[data-theme="precipitation"] {
+    --bg-main: #DCEBFA;
+    --bg-secondary: #D1E4F7;
+    --bg-card: #FFFFFF;
+    --bg-elevated: #EAF3FD;
+
+    --text-primary: #173B65;
+    --text-secondary: #496D94;
+
+    --accent-primary: #2878CF;
+    --accent-secondary: #4C9BE8;
+    --highlight: #75B5F0;
+
+    --border: #BBD5EF;
+    --border-strong: #8DB9E5;
+
+    --accent-primary-soft: rgba(40, 120, 207, 0.13);
+    --accent-primary-border: rgba(40, 120, 207, 0.38);
+    --accent-secondary-soft: rgba(76, 155, 232, 0.15);
+    --accent-secondary-border: rgba(76, 155, 232, 0.35);
+    --highlight-soft: rgba(117, 181, 240, 0.20);
+
+    --hero-subtitle-color: #315F8C;
+
+    --hero-overlay: linear-gradient(
+        110deg,
+        rgba(220, 235, 250, 0.94),
+        rgba(190, 219, 246, 0.78)
+    );
+
+    --hero-overlay-mobile: linear-gradient(
+        180deg,
+        rgba(220, 235, 250, 0.92),
+        rgba(190, 219, 246, 0.96)
+    );
+
+    --shadow-card: 0 5px 20px rgba(35, 91, 151, 0.09);
+}
+
+/* TEMPERATURE — VIBRANT ORANGE */
+
+html[data-theme="temperature"] {
+    --bg-main: #FFE8D5;
+    --bg-secondary: #FFDFC2;
+    --bg-card: #FFFFFF;
+    --bg-elevated: #FFF2E6;
+
+    --text-primary: #65351C;
+    --text-secondary: #905B37;
+
+    --accent-primary: #F28A35;
+    --accent-secondary: #FFAD5C;
+    --highlight: #FFC078;
+
+    --border: #F2C9A7;
+    --border-strong: #EBA873;
+
+    --accent-primary-soft: rgba(242, 138, 53, 0.14);
+    --accent-primary-border: rgba(242, 138, 53, 0.40);
+    --accent-secondary-soft: rgba(255, 173, 92, 0.16);
+    --accent-secondary-border: rgba(255, 173, 92, 0.38);
+    --highlight-soft: rgba(255, 192, 120, 0.22);
+
+    --hero-subtitle-color: #85502C;
+
+    --hero-overlay: linear-gradient(
+        110deg,
+        rgba(255, 232, 213, 0.95),
+        rgba(255, 207, 164, 0.80)
+    );
+
+    --hero-overlay-mobile: linear-gradient(
+        180deg,
+        rgba(255, 232, 213, 0.93),
+        rgba(255, 207, 164, 0.97)
+    );
+
+    --shadow-card: 0 5px 20px rgba(158, 83, 31, 0.09);
+}
+
+/* BRIGHT PAGE BACKGROUNDS */
+
+html[data-theme="precipitation"],
+html[data-theme="temperature"] {
+    background: var(--bg-main) !important;
+}
+
+body.theme-precipitation,
+body.theme-temperature {
+    background: var(--bg-main) !important;
+    background-image: none !important;
+    color: var(--text-primary);
+}
+
+/* MORE VISIBLE THEME COLOUR IN HERO */
+
+html[data-theme="precipitation"] .hero-banner {
+    background: linear-gradient(120deg, #DCEBFA, #BBD9F5) !important;
+    border-color: #A9CBEA !important;
+}
+
+html[data-theme="temperature"] .hero-banner {
+    background: linear-gradient(120deg, #FFE8D5, #FFD0A5) !important;
+    border-color: #F0BE96 !important;
+}
+
+/* STRONGER THEME ACCENTS */
+
+html[data-theme="precipitation"] .summary-card,
+html[data-theme="precipitation"] .map-card,
+html[data-theme="precipitation"] .trend-card,
+html[data-theme="precipitation"] .insights-card {
+    --card-theme-accent: #2878CF;
+}
+
+html[data-theme="temperature"] .summary-card,
+html[data-theme="temperature"] .map-card,
+html[data-theme="temperature"] .trend-card,
+html[data-theme="temperature"] .insights-card {
+    --card-theme-accent: #F28A35;
+}
+
+/* FILTER BUTTONS */
+
+html[data-theme="precipitation"] .filter-sidebar button,
+html[data-theme="precipitation"] .filter-actions button {
+    border-color: #8DB9E5;
+}
+
+html[data-theme="temperature"] .filter-sidebar button,
+html[data-theme="temperature"] .filter-actions button {
+    border-color: #EBA873;
+}
+
+/* KEEP WHITE ANALYTICAL CARDS */
+
+.summary-card,
+.map-card,
+.trend-card,
+.insights-card {
+    background: #FFFFFF !important;
+}
+
+
+/* =========================================================
+   HERO BANNER — RESTORE VIBRANT THEME COLOURS
+   ========================================================= */
+
+/* Restore image visibility and natural saturation */
+.hero-bg-image {
+    opacity: 0.58 !important;
+    filter: saturate(1.30) contrast(1.08) brightness(1.04) !important;
+}
+
+/* Precipitation — bright blue atmosphere */
+html[data-theme="precipitation"] .hero-overlay {
+    background: linear-gradient(
+        100deg,
+        rgba(32, 112, 205, 0.78) 0%,
+        rgba(57, 143, 220, 0.48) 55%,
+        rgba(135, 193, 239, 0.20) 100%
+    ) !important;
+}
+
+html[data-theme="precipitation"] .hero-banner {
+    background: linear-gradient(120deg, #398BDA, #80BDF0) !important;
+    border: 1px solid #75B5EA !important;
+    box-shadow: 0 9px 28px rgba(35, 112, 190, 0.18) !important;
+}
+
+/* Temperature — bright orange atmosphere */
+html[data-theme="temperature"] .hero-overlay {
+    background: linear-gradient(
+        100deg,
+        rgba(220, 105, 27, 0.78) 0%,
+        rgba(242, 139, 55, 0.48) 55%,
+        rgba(255, 190, 120, 0.20) 100%
+    ) !important;
+}
+
+html[data-theme="temperature"] .hero-banner {
+    background: linear-gradient(120deg, #EF8738, #FFC078) !important;
+    border: 1px solid #F2B477 !important;
+    box-shadow: 0 9px 28px rgba(190, 100, 35, 0.18) !important;
+}
+
+/* Clear white typography against coloured banners */
+.hero-content h1,
+.hero-eyebrow,
+.hero-subtitle {
+    color: #FFFFFF !important;
+    text-shadow: 0 1px 5px rgba(20, 35, 55, 0.22) !important;
+}
+
+/* Keep mobile banner colours consistent */
+@media (max-width: 767px) {
+    html[data-theme="precipitation"] .hero-overlay {
+        background: linear-gradient(
+            180deg,
+            rgba(32, 112, 205, 0.62),
+            rgba(32, 112, 205, 0.80)
+        ) !important;
+    }
+
+    html[data-theme="temperature"] .hero-overlay {
+        background: linear-gradient(
+            180deg,
+            rgba(220, 105, 27, 0.62),
+            rgba(220, 105, 27, 0.80)
+        ) !important;
+    }
+}
+
+
+/* =========================================================
+   FINAL COLOUR REFINEMENT — BRIGHTER BLUE AND ORANGE
+   ========================================================= */
+
+/* PRECIPITATION — stronger blue */
+html[data-theme="precipitation"] {
+    --bg-main: #D2E6FB;
+    --bg-secondary: #C3DDF8;
+    --bg-card: #FFFFFF;
+    --bg-elevated: #E7F2FD;
+
+    --text-primary: #163F70;
+    --text-secondary: #345F8D;
+
+    --accent-primary: #176CC4;
+    --accent-secondary: #368DE0;
+    --highlight: #69B2F4;
+
+    --border: #A9CBEF;
+    --border-strong: #79ADE2;
+
+    --accent-primary-soft: rgba(23, 108, 196, 0.14);
+    --accent-primary-border: rgba(23, 108, 196, 0.40);
+    --accent-secondary-soft: rgba(54, 141, 224, 0.16);
+    --accent-secondary-border: rgba(54, 141, 224, 0.40);
+    --highlight-soft: rgba(105, 178, 244, 0.22);
+
+    --hero-subtitle-color: #FFFFFF;
+}
+
+/* TEMPERATURE — vivid orange, less brown */
+html[data-theme="temperature"] {
+    --bg-main: #FFE0C2;
+    --bg-secondary: #FFD2A8;
+    --bg-card: #FFFFFF;
+    --bg-elevated: #FFF0E1;
+
+    --text-primary: #71350F;
+    --text-secondary: #96501F;
+
+    --accent-primary: #E8751A;
+    --accent-secondary: #F58A2E;
+    --highlight: #FFAD55;
+
+    --border: #F3B982;
+    --border-strong: #E99A53;
+
+    --accent-primary-soft: rgba(232, 117, 26, 0.14);
+    --accent-primary-border: rgba(232, 117, 26, 0.42);
+    --accent-secondary-soft: rgba(245, 138, 46, 0.16);
+    --accent-secondary-border: rgba(245, 138, 46, 0.40);
+    --highlight-soft: rgba(255, 173, 85, 0.22);
+
+    --hero-subtitle-color: #FFFFFF;
+}
+
+/* STRONGER PRECIPITATION HERO */
+html[data-theme="precipitation"] .hero-banner {
+    background: linear-gradient(115deg, #247ACB 0%, #398FDF 55%, #69B0ED 100%) !important;
+    border-color: #3988D0 !important;
+    box-shadow: 0 10px 30px rgba(23, 108, 196, 0.24) !important;
+}
+
+html[data-theme="precipitation"] .hero-overlay {
+    background: linear-gradient(
+        100deg,
+        rgba(19, 91, 170, 0.82) 0%,
+        rgba(36, 122, 203, 0.56) 55%,
+        rgba(75, 151, 218, 0.25) 100%
+    ) !important;
+}
+
+/* STRONGER TEMPERATURE HERO */
+html[data-theme="temperature"] .hero-banner {
+    background: linear-gradient(115deg, #E96D16 0%, #F4862B 55%, #FFAC58 100%) !important;
+    border-color: #E98232 !important;
+    box-shadow: 0 10px 30px rgba(205, 91, 17, 0.23) !important;
+}
+
+html[data-theme="temperature"] .hero-overlay {
+    background: linear-gradient(
+        100deg,
+        rgba(194, 76, 10, 0.82) 0%,
+        rgba(232, 109, 22, 0.56) 55%,
+        rgba(248, 148, 62, 0.25) 100%
+    ) !important;
+}
+
+/* Keep analytical cards white */
+.summary-card,
+.map-card,
+.trend-card,
+.insights-card {
+    background: #FFFFFF !important;
+}
+
+/* Stronger theme accents on analytical panels */
+html[data-theme="precipitation"] .summary-card,
+html[data-theme="precipitation"] .map-card,
+html[data-theme="precipitation"] .trend-card,
+html[data-theme="precipitation"] .insights-card {
+    --card-theme-accent: #176CC4;
+}
+
+html[data-theme="temperature"] .summary-card,
+html[data-theme="temperature"] .map-card,
+html[data-theme="temperature"] .trend-card,
+html[data-theme="temperature"] .insights-card {
+    --card-theme-accent: #E8751A;
+}
+
+/* Mobile hero colours */
+@media (max-width: 767px) {
+    html[data-theme="precipitation"] .hero-overlay {
+        background: linear-gradient(
+            180deg,
+            rgba(19, 91, 170, 0.72),
+            rgba(36, 122, 203, 0.84)
+        ) !important;
+    }
+
+    html[data-theme="temperature"] .hero-overlay {
+        background: linear-gradient(
+            180deg,
+            rgba(194, 76, 10, 0.72),
+            rgba(232, 109, 22, 0.84)
+        ) !important;
+    }
+}
+
+/* PRECIPITATION — SLIGHTLY DEEPER BLUE PAGE BACKGROUND ONLY */
+html[data-theme="precipitation"] {
+    --bg-main: #BFD9F5;
+    --bg-secondary: #B2D1F1;
+    --bg-elevated: #D9E9FA;
+}
+
+html[data-theme="precipitation"],
+body.theme-precipitation {
+    background: #BFD9F5 !important;
+}
+
+/* TEMPERATURE — WARMER ORANGE PAGE BACKGROUND ONLY */
+html[data-theme="temperature"] {
+    --bg-main: #FFD6B3;
+    --bg-secondary: #FFC99B;
+    --bg-elevated: #FFE9D5;
+}
+
+html[data-theme="temperature"],
+body.theme-temperature {
+    background: #FFD6B3 !important;
+}
+
+/* TEMPERATURE — CLEAR LIGHT ORANGE PAGE BACKGROUND */
+html[data-theme="temperature"] {
+    --bg-main: #FFD09A;
+    --bg-secondary: #FFC17D;
+    --bg-elevated: #FFE3BF;
+}
+
+html[data-theme="temperature"],
+body.theme-temperature {
+    background: #FFD09A !important;
+}
+
+/* FINAL HERO OVERLAY REMOVAL - DEC 2026 */
+/* Precipitation and Temperature: show original hero images */
+.hero-overlay {
+    display: none !important;
+}
+
+.hero-bg-image {
+    opacity: 1 !important;
+    filter: none !important;
+}
+/* HERO IMAGE SWITCH FIX - DEC 2026 */
+/* Keep overlays removed but show only the image for the active theme */
+
+.hero-bg-image {
+    filter: none !important;
+}
+
+html[data-theme="precipitation"] .hero-bg-precipitation {
+    opacity: 1 !important;
+}
+
+html[data-theme="precipitation"] .hero-bg-temperature {
+    opacity: 0 !important;
+}
+
+html[data-theme="temperature"] .hero-bg-precipitation {
+    opacity: 0 !important;
+}
+
+html[data-theme="temperature"] .hero-bg-temperature {
+    opacity: 1 !important;
+}
+
+/* HERO IMAGE � REDUCE ZOOM */
+.hero-bg-image {
+    transform: scale(0.88) !important;
+    object-fit: cover !important;
+}
+
+.hero-bg-temperature {
+    transform: scale(0.88) !important;
+}
+
+/* HERO IMAGE � FIT COMPLETE IMAGE INSIDE BANNER */
+.hero-bg-image {
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: contain !important;
+    object-position: center center !important;
+    transform: none !important;
+    filter: none !important;
+}
+
+.hero-bg-temperature {
+    top: 0 !important;
+}
+
+/* FINAL HERO BANNER IMAGE FIT */
+.hero-bg-image {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    object-position: center center !important;
+    transform: none !important;
+    filter: none !important;
+}
+
+.hero-bg-temperature {
+    top: 0 !important;
+}
+
+/* FINAL HERO BANNER IMAGE FIT */
+.hero-bg-image {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    object-position: center center !important;
+    transform: none !important;
+    filter: none !important;
+}
+
+.hero-bg-temperature {
+    top: 0 !important;
+}
+
+/* HERO TEXT VISIBILITY � LEFT-SIDE GRADIENT */
+.hero-banner::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(
+        90deg,
+        rgba(35, 22, 12, 0.78) 0%,
+        rgba(35, 22, 12, 0.58) 30%,
+        rgba(35, 22, 12, 0.28) 48%,
+        rgba(35, 22, 12, 0.00) 68%
+    );
+}
+
+.hero-content {
+    position: relative;
+    z-index: 2;
+}
+
+.hero-content h1,
+.hero-content h2,
+.hero-content p,
+.hero-content span {
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+}
+
+
+/* HERO TYPOGRAPHY — MANROPE AND INTER */
+
+/* Main hero heading */
+.hero-content h1 {
+    font-family: "Manrope", sans-serif !important;
+    font-size: clamp(2.3rem, 3.8vw, 3.2rem) !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.045em !important;
+    line-height: 1.08 !important;
+}
+
+/* Hero subtitle */
+.hero-content .hero-subtitle {
+    font-family: "Inter", sans-serif !important;
+    font-size: 1.05rem !important;
+    font-weight: 600 !important;
+    line-height: 1.6 !important;
+    letter-spacing: -0.015em;
+}
+
+/* Small dashboard heading */
+.hero-content .hero-eyebrow {
+    font-family: "Inter", sans-serif !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.12em !important;
+}
+
+/* Hero information badges */
+.hero-content .hero-badges {
+    font-family: "Inter", sans-serif !important;
+    font-weight: 500 !important;
+}
+
+.hero-content .hero-badges * {
+    font-family: "Inter", sans-serif !important;
+}
+
+/* =====================================================
+   HERO TYPOGRAPHY � LIBRE BASKERVILLE
+   Precipitation and Temperature
+   ===================================================== */
+
+.hero-banner .hero-content h1 {
+    font-family: "Libre Baskerville", Georgia, serif !important;
+    font-size: clamp(2.1rem, 3.5vw, 3rem) !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.035em !important;
+    line-height: 1.15 !important;
+}
+
+
+/* RESPONSIVE FOOTER VIDEO — PRESERVE COMPLETE ORIGINAL FRAME */
+.climate-footer {
+    height: auto !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    overflow: hidden;
+}
+
+.footer-video-stage {
+    position: relative !important;
+    inset: auto !important;
+    width: 100%;
+    height: auto !important;
+    overflow: visible;
+    -webkit-mask-image: none !important;
+    mask-image: none !important;
+}
+
+.footer-theme-video {
+    position: relative !important;
+    inset: auto !important;
+    width: 100% !important;
+    height: auto !important;
+    max-width: 100%;
+    object-fit: contain !important;
+    object-position: center center !important;
+    transform: none !important;
+    opacity: 1;
+}
+
+.footer-theme-video:not(.is-active) {
+    display: none !important;
+}
+
+.footer-theme-video.is-active {
+    display: block !important;
+    opacity: 1 !important;
+}
+
+/* FOOTER VIDEO — COMPACT HEIGHT AND SOFT BLENDING */
+.climate-footer {
+    height: 240px !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    margin-top: 1.2rem !important;
+    overflow: hidden;
+}
+
+.footer-video-stage {
+    position: relative !important;
+    inset: auto !important;
+    width: 100%;
+    height: 240px !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(
+        to bottom,
+        transparent 0%,
+        rgba(0, 0, 0, 0.35) 9%,
+        rgba(0, 0, 0, 0.85) 19%,
+        #000 30%
+    ) !important;
+    mask-image: linear-gradient(
+        to bottom,
+        transparent 0%,
+        rgba(0, 0, 0, 0.35) 9%,
+        rgba(0, 0, 0, 0.85) 19%,
+        #000 30%
+    ) !important;
+}
+
+.footer-theme-video {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: contain !important;
+    object-position: center center !important;
+    transform: none !important;
+}
+
+@media (max-width: 767px) {
+    .climate-footer,
+    .footer-video-stage {
+        height: 190px !important;
+    }
+}
+
+/* FINAL FOOTER VIDEO — FULL WIDTH, TOP ANCHORED */
+.climate-footer {
+    height: 240px !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+}
+
+.footer-video-stage {
+    position: relative !important;
+    width: 100% !important;
+    height: 240px !important;
+    overflow: hidden !important;
+    -webkit-mask-image: linear-gradient(
+        to bottom,
+        transparent 0%,
+        rgba(0, 0, 0, 0.45) 10%,
+        #000 25%
+    ) !important;
+    mask-image: linear-gradient(
+        to bottom,
+        transparent 0%,
+        rgba(0, 0, 0, 0.45) 10%,
+        #000 25%
+    ) !important;
+}
+
+.footer-theme-video {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    object-position: center top !important;
+    transform: none !important;
+}
+
+@media (max-width: 767px) {
+    .climate-footer,
+    .footer-video-stage {
+        height: 190px !important;
+    }
+}
+
+/* FOOTER VIDEO — SHOW CAMELS, NOT EMPTY SKY */
+.footer-theme-video {
+    object-fit: cover !important;
+    object-position: center 78% !important;
+    transform: none !important;
+    opacity: 1 !important;
+}
+
+.footer-video-stage {
+    -webkit-mask-image: linear-gradient(
+        to bottom,
+        transparent 0%,
+        rgba(0, 0, 0, 0.65) 5%,
+        #000 12%
+    ) !important;
+    mask-image: linear-gradient(
+        to bottom,
+        transparent 0%,
+        rgba(0, 0, 0, 0.65) 5%,
+        #000 12%
+    ) !important;
+}
+
+/* FINAL FOOTER FIX: FULL VIDEO, NATURAL ASPECT RATIO, SOFT BLEND */
+.climate-footer {
+    display: block !important;
+    position: relative !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin-top: 2rem !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    background: var(--bg-main, #FFFFFF) !important;
+}
+
+.footer-video-stage {
+    position: relative !important;
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    overflow: hidden !important;
+    pointer-events: none !important;
+    -webkit-mask-image: linear-gradient(
+        to bottom,
+        transparent 0%,
+        rgba(0, 0, 0, 0.35) 8%,
+        rgba(0, 0, 0, 0.8) 18%,
+        #000000 30%
+    ) !important;
+    mask-image: linear-gradient(
+        to bottom,
+        transparent 0%,
+        rgba(0, 0, 0, 0.35) 8%,
+        rgba(0, 0, 0, 0.8) 18%,
+        #000000 30%
+    ) !important;
+}
+
+.footer-theme-video {
+    position: relative !important;
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+    height: auto !important;
+    object-fit: contain !important;
+    object-position: center center !important;
+    transform: none !important;
+    opacity: 1 !important;
+}
+
+/* CLIMATE HERO — MATCH LULC BANNER DIMENSIONS */
+.dashboard-main .hero-banner {
+    min-height: 290px !important;
+}
+
+@media (max-width: 767px) {
+    .dashboard-main .hero-banner {
+        min-height: 0 !important;
+    }
+}
+
+/* Map controls: Home and PNG download */
+.reset-map-control {
+    display: flex !important;
+    align-items: center;
+    gap: 8px;
+    border: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+}
+
+.download-map-button {
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 8px;
+    background: #172941;
+    color: #F1F5F9;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.download-map-button svg {
+    width: 19px;
+    height: 19px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.download-map-button:hover:not(:disabled) {
+    background: #2563eb;
+    transform: scale(1.05);
+}
+
+.download-map-button:focus-visible {
+    outline: 2px solid #38BDF8;
+    outline-offset: 2px;
+}
+
+.download-map-button:disabled {
+    opacity: 0.6;
+    cursor: wait;
 }

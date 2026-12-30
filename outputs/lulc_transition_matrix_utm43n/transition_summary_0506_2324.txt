@@ -1,0 +1,37 @@
+RAJASTHAN LULC TRANSITION SUMMARY
+================================================
+
+Starting year: 0506
+Ending year:   2324
+District pairs: 41
+
+INDEPENDENT CLASSIFIED AREA TOTALS
+------------------------------------------
+Starting-year classified pixels: 108,933,871
+Starting-year classified area: 341,616.619456 km2
+Ending-year classified pixels: 109,122,361
+Ending-year classified area: 342,207.724096 km2
+
+COMMON COMPARISON AREA
+------------------------------------------
+Common valid pixels: 108,920,808
+Starting valid, ending invalid: 13,063
+Ending valid, starting invalid: 201,553
+Invalid in both years: 106,755,968
+
+Total comparison area: 341,575.653888 km2
+Unchanged pixels: 92,664,792
+Changed pixels: 16,256,016
+Unchanged area: 290,596.787712 km2
+Changed area: 50,978.866176 km2
+Unchanged percentage: 85.08%
+Changed percentage: 14.92%
+
+CLASS VALIDATION
+------------------------------------------
+Built-up: start=1,713,204, end=2,675,251
+Agriculture: start=67,028,540, end=76,333,680
+Forest: start=8,426,510, end=7,912,775
+Grassland: start=1,590,129, end=1,090,632
+Wasteland: start=28,230,226, end=19,721,082
+Waterbody: start=1,945,262, end=1,388,941

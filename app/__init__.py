@@ -13,9 +13,11 @@ def create_app(test_config: dict | None = None) -> Flask:
         app.config.update(test_config)
 
     from app.routes.home import home
+    from app.routes.lulc import lulc
     from app.routes.overview import overview
 
     app.register_blueprint(home)
     app.register_blueprint(overview, url_prefix="/overview")
+    app.register_blueprint(lulc, url_prefix="/lulc")
 
     return app

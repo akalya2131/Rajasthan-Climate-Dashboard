@@ -28,9 +28,9 @@ if (
   const referenceBaselineNote = document.getElementById("reference-baseline-note");
 
   const filterSidebar = document.getElementById("filter-sidebar");
-  const mobileFiltersBtn = document.getElementById("mobile-filters-btn");
-  const closeFiltersBtn = document.getElementById("close-filters-btn");
-  const sidebarBackdrop = document.getElementById("sidebar-backdrop");
+  const dashboardShell = document.querySelector(".dashboard-shell");
+  const filterSidebarToggle = document.getElementById("filter-sidebar-toggle");
+  const navigationMenu = document.getElementById("navigation-menu");
 
   const summaryAvgLabel = document.getElementById("summary-avg-label");
   const summaryAvgValue = document.getElementById("summary-avg-value");
@@ -149,7 +149,6 @@ let comparisonRequestId = 0;
   let openDropdown = null;
   let selectedLayer = null;
   let districtLayerGroup;
-  let exteriorBoundaryLayer = null;
   let currentIndexData = null;
   let activeRequestId = 0;
   let activeAbortController = null;
@@ -158,6 +157,23 @@ let comparisonRequestId = 0;
   function currentCategory() {
     return categoryFilter ? categoryFilter.value : "precipitation";
   }
+
+
+function syncMapCursor(category = currentCategory()) {
+    const mapElement = document.getElementById("district-map");
+    if (!mapElement) return;
+
+    mapElement.classList.toggle(
+        "map-cursor-precipitation",
+        category === "precipitation"
+    );
+
+    mapElement.classList.toggle(
+        "map-cursor-temperature",
+        category === "temperature"
+    );
+}
+
 
   function isPayloadAligned(payload = currentIndexData) {
     return Boolean(
@@ -447,9 +463,6 @@ let comparisonRequestId = 0;
       }
     }
 
-    if (exteriorBoundaryLayer) {
-      exteriorBoundaryLayer.setStyle({ color: cfg.boundaryColor, weight: 2.0, opacity: 0.78 });
-    }
     if (districtLayerGroup) {
       layersByDistrict.forEach((layer) => {
         if (layer === selectedLayer) {
@@ -463,7 +476,7 @@ let comparisonRequestId = 0;
   }
 
   function formatPeriod(start, end) {
-    return start === end ? String(start) : `${start}–${end}`;
+    return start === end ? String(start) : `${start}\u2013${end}`;
   }
 
   function syncCategoryButtons(category) {
@@ -474,22 +487,74 @@ let comparisonRequestId = 0;
     }
   }
 
-  function setDrawerOpen(isOpen) {
-    if (!filterSidebar) return;
-    if (!isOpen && openDropdown) {
-      openDropdown.close();
+  let sidebarResizeTimer = 0;
+
+  function resizeChartsAndMap() {
+    if (mapEl) {
+      map.invalidateSize({ pan: false });
+      const width = Math.round(mapEl.getBoundingClientRect().width);
+      if (width) {
+        lastMapWidth = width;
+      }
+      if (!selectedLayer) {
+        map.fitBounds(rajasthanBounds, { padding: [9, 9], animate: false });
+      }
     }
-    filterSidebar.classList.toggle("is-open", isOpen);
-    filterSidebar.inert = !isOpen;
-    filterSidebar.setAttribute("aria-hidden", isOpen ? "false" : "true");
-    if (mobileFiltersBtn) {
-      mobileFiltersBtn.setAttribute("aria-expanded", isOpen ? "true" : "false");
-    }
-    if (sidebarBackdrop) {
-      sidebarBackdrop.hidden = !isOpen;
+
+    if (window.Plotly && window.Plotly.Plots && typeof window.Plotly.Plots.resize === "function") {
+      if (trendCard && !trendCard.hidden && trendChartEl && !trendChartEl.hidden) {
+        window.Plotly.Plots.resize(trendChartEl);
+      }
+      if (scenarioComparisonCard && !scenarioComparisonCard.hidden && scenarioComparisonChart && !scenarioComparisonChart.hidden) {
+        window.Plotly.Plots.resize(scenarioComparisonChart);
+      }
     }
   }
 
+  function scheduleSidebarLayoutRefresh() {
+    window.clearTimeout(sidebarResizeTimer);
+    const prefersReducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReducedMotion) {
+      requestAnimationFrame(resizeChartsAndMap);
+      return;
+    }
+    sidebarResizeTimer = window.setTimeout(() => {
+      sidebarResizeTimer = 0;
+      resizeChartsAndMap();
+    }, 340);
+  }
+
+  function setDrawerOpen(isOpen, { returnFocus = false, skipResize = false } = {}) {
+    if (!filterSidebar || !dashboardShell) return;
+
+    const wasOpen = !dashboardShell.classList.contains("sidebar-collapsed");
+
+    if (!isOpen && openDropdown) {
+      openDropdown.close();
+    }
+
+    dashboardShell.classList.toggle("sidebar-collapsed", !isOpen);
+
+    filterSidebar.inert = !isOpen;
+    filterSidebar.setAttribute("aria-hidden", String(!isOpen));
+
+    if (filterSidebarToggle) {
+      const label = isOpen ? "Close filters" : "Open filters";
+      filterSidebarToggle.classList.toggle("active", isOpen);
+      filterSidebarToggle.setAttribute("aria-expanded", String(isOpen));
+      filterSidebarToggle.setAttribute("aria-controls", "filter-sidebar");
+      filterSidebarToggle.setAttribute("aria-label", label);
+      filterSidebarToggle.setAttribute("title", label);
+    }
+
+    if (returnFocus && !isOpen && filterSidebarToggle) {
+      filterSidebarToggle.focus();
+    }
+
+    if (!skipResize && wasOpen !== isOpen) {
+      scheduleSidebarLayoutRefresh();
+    }
+  }
   function updateRangeIndicator() {
     if (!startYear || !endYear) return;
     const totalSteps = Math.max(1, startYear.options.length - 1);
@@ -531,7 +596,7 @@ let comparisonRequestId = 0;
 
   function updateReferenceBaseline() {
     if (!referenceBaselineNote) return;
-    const baseline = (timePeriodFilter && timePeriodFilter.value !== "historical") ? "2001–2025" : "1951–1975";
+    const baseline = (timePeriodFilter && timePeriodFilter.value !== "historical") ? "2001â€“2025" : "1951â€“1975";
     referenceBaselineNote.textContent = `Reference baseline: ${baseline} ·`;
   }
 
@@ -555,8 +620,7 @@ let comparisonRequestId = 0;
     if (isCountIndex(aligned) && (isAnnualPoint || (aligned && aligned.start_year === aligned.end_year))) {
       return String(Math.round(numeric));
     }
-    const category = (aligned && aligned.category) || currentCategory();
-    return category === "temperature" ? numeric.toFixed(2) : numeric.toFixed(1);
+    return numeric.toFixed(1);
   }
 
   function formatValueWithUnit(value, payload = currentIndexData, isAnnualPoint = false) {
@@ -648,8 +712,8 @@ let comparisonRequestId = 0;
 
     const entries = finiteDistrictEntries(payload);
     if (!entries.length) {
-      legendMinEl.textContent = "—";
-      legendMaxEl.textContent = "—";
+      legendMinEl.textContent = "â€”";
+      legendMaxEl.textContent = "â€”";
       return;
     }
     const vals = entries.map(([, val]) => val);
@@ -689,7 +753,7 @@ function setDetail(district) {
     indexHtml = `
       <div class="detail-metric">
         <p>${selectedIndexLabel()}</p>
-        <strong>—</strong>
+        <strong>â€”</strong>
         <span>${unavailableScenarioMessage}</span>
       </div>
     `;
@@ -737,7 +801,7 @@ function setDetail(district) {
     indexHtml = `
       <div class="detail-metric">
         <p>${selectedIndexLabel()} (${period})</p>
-        <strong>—</strong>
+        <strong>â€”</strong>
         <span>Loading index data</span>
       </div>
     `;
@@ -810,11 +874,11 @@ function setDetail(district) {
         ? (start === end ? "Selected District Value" : "Selected District Average")
         : "All-District Average";
     }
-    if (summaryAvgValue) summaryAvgValue.textContent = "—";
+    if (summaryAvgValue) summaryAvgValue.textContent = "â€”";
     if (summaryAvgMeta) summaryAvgMeta.textContent = message || `${indexCode} · ${categoryLabel}`;
-    if (summaryMaxValue) summaryMaxValue.textContent = "—";
+    if (summaryMaxValue) summaryMaxValue.textContent = "â€”";
     if (summaryMaxMeta) summaryMaxMeta.textContent = message || `Highest district (${categoryLabel})`;
-    if (summaryMinValue) summaryMinValue.textContent = "—";
+    if (summaryMinValue) summaryMinValue.textContent = "â€”";
     if (summaryMinMeta) summaryMinMeta.textContent = message || `Lowest district (${categoryLabel})`;
     if (summaryRangeValue) summaryRangeValue.textContent = period;
     if (summaryRangeMeta) summaryRangeMeta.textContent = `${formatYearCoverage(start, end)} · ${categoryLabel}`;
@@ -949,12 +1013,12 @@ function setDetail(district) {
       if (insightDiffMeta) insightDiffMeta.textContent = "Select a multi-year range to compare first and last years.";
     } else if (firstPt.value !== null && lastPt.value !== null) {
       const diff = lastPt.value - firstPt.value;
-      const sign = diff > 0 ? "+" : (diff < 0 ? "−" : "");
+      const sign = diff > 0 ? "+" : (diff < 0 ? "Ã¢Ë†â€™" : "");
       const formattedAbs = formatValue(Math.abs(diff), payload, true);
       const diffText = `${sign}${formattedAbs}${unit ? ` ${unit}` : ""}`;
       if (insightDiffValue) insightDiffValue.textContent = diffText;
       if (insightDiffMeta) {
-        insightDiffMeta.textContent = `${firstPt.year} (${formatValueWithUnit(firstPt.value, payload, true)}) → ${lastPt.year} (${formatValueWithUnit(lastPt.value, payload, true)}).`;
+        insightDiffMeta.textContent = `${firstPt.year} (${formatValueWithUnit(firstPt.value, payload, true)}) Ã¢â€ â€™ ${lastPt.year} (${formatValueWithUnit(lastPt.value, payload, true)}).`;
       }
     } else {
       const missingYears = [];
@@ -1005,7 +1069,7 @@ function setDetail(district) {
 
     trendCard.hidden = false;
     if (trendHeading) {
-      trendHeading.textContent = `${district} — ${indexCode} (${period})`;
+      trendHeading.textContent = `${district} â€” ${indexCode} (${period})`;
     }
 
     if (validCount === 0) {
@@ -1046,11 +1110,9 @@ function setDetail(district) {
 
     const category = (payload && payload.category) || currentCategory();
     const chartTheme = activeThemeConfig(category).chart;
-    const hoverFormat = isCountIndex()
-  ? ".0f"
-  : category === "temperature"
-    ? ".2f"
-    : ".1f";
+    const hoverFormat = isCountIndex(payload)
+      ? ".0f"
+      : ".1f";
 
 
     const trace = {
@@ -1066,14 +1128,14 @@ function setDetail(district) {
         size: 5.5,
         line: { color: chartTheme.markerBorder, width: 1 },
       },
-      hovertemplate: `Year %{x}<br>${indexCode}: ${hoverFormat} ${unit}<extra></extra>`,
+      hovertemplate: `Year %{x}<br>${indexCode}: %{y:${hoverFormat}} ${unit}<extra></extra>`,
     };
 
     const yAxisTitle = unit ? `${indexCode} (${unit})` : `${indexCode} value`;
     const compactChart = window.innerWidth <= 560;
     const layout = {
       title: {
-        text: `${district} — ${indexCode} (${period})`,
+        text: `${district} â€” ${indexCode} (${period})`,
         font: { family: "Inter, 'Segoe UI', system-ui, sans-serif", size: compactChart ? 13 : 15, color: chartTheme.titleColor },
         x: 0.01,
       },
@@ -1091,6 +1153,7 @@ function setDetail(district) {
       },
       yaxis: {
         title: { text: yAxisTitle },
+        ...(category === "temperature" && !isCountIndex(payload) ? { tickformat: ".1f" } : {}),
         tickfont: { color: chartTheme.tickColor },
         gridcolor: chartTheme.gridColor,
         linecolor: chartTheme.lineAxisColor,
@@ -1209,6 +1272,9 @@ function setDetail(district) {
       const selectedOption = indexFilter.options[indexFilter.selectedIndex];
 const unit = selectedOption?.dataset.unit || "";
       const chartTheme = activeThemeConfig(category).chart;
+      const comparisonHoverFormat = category === "temperature"
+        ? (isCountIndex() ? ".0f" : ".1f")
+        : ".2f";
 
       const traces = [
         {
@@ -1219,7 +1285,7 @@ const unit = selectedOption?.dataset.unit || "";
           y: payload.historical,
           connectgaps: false,
           line: { color: "#ffffff", width: 2.5 },
-          hovertemplate: `Year %{x}<br>Historical: %{y:.2f} ${unit}<extra></extra>`,
+          hovertemplate: `Year %{x}<br>Historical: %{y:${comparisonHoverFormat}} ${unit}<extra></extra>`,
         },
         {
           type: "scatter",
@@ -1229,7 +1295,7 @@ const unit = selectedOption?.dataset.unit || "";
           y: payload.ssp245,
           connectgaps: false,
           line: { color: "#2563eb", width: 2.5 },
-          hovertemplate: `Year %{x}<br>SSP2-4.5: %{y:.2f} ${unit}<extra></extra>`,
+          hovertemplate: `Year %{x}<br>SSP2-4.5: %{y:${comparisonHoverFormat}} ${unit}<extra></extra>`,
         },
         {
           type: "scatter",
@@ -1239,7 +1305,7 @@ const unit = selectedOption?.dataset.unit || "";
           y: payload.ssp585,
           connectgaps: false,
           line: { color: "#dc2626", width: 2.5 },
-          hovertemplate: `Year %{x}<br>SSP5-8.5: %{y:.2f} ${unit}<extra></extra>`,
+          hovertemplate: `Year %{x}<br>SSP5-8.5: %{y:${comparisonHoverFormat}} ${unit}<extra></extra>`,
         },
       ];
 
@@ -1305,6 +1371,7 @@ const unit = selectedOption?.dataset.unit || "";
           title: {
             text: unit ? `${indexCode} (${unit})` : indexCode,
           },
+          ...(category === "temperature" && !isCountIndex() ? { tickformat: ".1f" } : {}),
           gridcolor: chartTheme.gridColor,
           linecolor: chartTheme.lineAxisColor,
           zeroline: false,
@@ -1340,7 +1407,7 @@ const unit = selectedOption?.dataset.unit || "";
       if (requestId !== comparisonRequestId) return;
 
       scenarioComparisonSubtitle.textContent =
-  `${payload.district} · ${selectedOption?.text || payload.index} · ${fromYear}–${toYear}`;
+  `${payload.district} · ${selectedOption?.text || payload.index} · ${fromYear}â€“${toYear}`;
 
       scenarioComparisonStatus.textContent =
         "Historical observations and future scenario projections. Missing years are shown as gaps.";
@@ -1400,35 +1467,328 @@ const unit = selectedOption?.dataset.unit || "";
     },
   });
 
-  function exteriorBoundaryLines(featureCollection) {
-    const segments = new Map();
-    const key = ([x, y]) => `${x.toFixed(8)},${y.toFixed(8)}`;
-    for (const feature of featureCollection.features) {
-      for (const polygon of feature.geometry.coordinates) {
-        for (const ring of polygon) {
-          for (let index = 0; index < ring.length - 1; index += 1) {
-            const start = key(ring[index]);
-            const end = key(ring[index + 1]);
-            const id = start < end ? `${start}|${end}` : `${end}|${start}`;
-            const segment = segments.get(id) || { count: 0, start: ring[index], end: ring[index + 1] };
-            segment.count += 1;
-            segments.set(id, segment);
-          }
-        }
-      }
-    }
-    return [...segments.values()].filter((segment) => segment.count === 1).map((segment) => [segment.start, segment.end]);
-  }
-
   const rajasthanBounds = districtLayerGroup.getBounds();
-  map.fitBounds(rajasthanBounds, { padding: [18, 18], animate: false });
+  map.fitBounds(rajasthanBounds, { padding: [9, 9], animate: false });
   map.setMaxBounds(rajasthanBounds.pad(0.16));
+  // Reset map view control
+const ResetMapControl = L.Control.extend({
+    options: {
+        position: "topright",
+    },
+
+    onAdd: function () {
+        const container = L.DomUtil.create(
+            "div",
+            "leaflet-bar reset-map-control"
+        );
+
+        const button = L.DomUtil.create(
+            "button",
+            "reset-map-button",
+            container
+        );
+
+        button.type = "button";
+        button.title = "Reset map view";
+        button.setAttribute("aria-label", "Reset map view");
+        button.innerHTML = `
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 11.5L12 4l9 7.5"></path>
+                <path d="M5.5 10v10h13V10"></path>
+                <path d="M9.5 20v-6h5v6"></path>
+            </svg>
+        `;
+
+        L.DomEvent.disableClickPropagation(container);
+        L.DomEvent.disableScrollPropagation(container);
+
+        L.DomEvent.on(button, "click", () => {
+            map.flyToBounds(rajasthanBounds, {
+                padding: [18, 18],
+                duration: 0.6,
+            });
+        });
+
+        const downloadButton = L.DomUtil.create(
+            "button",
+            "download-map-button",
+            container
+        );
+
+        downloadButton.type = "button";
+        downloadButton.title = "Download current map as PNG";
+        downloadButton.setAttribute(
+            "aria-label",
+            "Download current map as PNG"
+        );
+
+        downloadButton.innerHTML = `
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 3v12"></path>
+                <path d="m7 10 5 5 5-5"></path>
+                <path d="M5 19h14"></path>
+            </svg>
+        `;
+
+        L.DomEvent.on(downloadButton, "click", async () => {
+            if (typeof html2canvas !== "function") {
+                alert("Map image export is unavailable. Please refresh the page and try again.");
+                return;
+            }
+
+            const mapElement = document.getElementById("district-map");
+
+            if (!mapElement) {
+                alert("The map area could not be found.");
+                return;
+            }
+
+            downloadButton.disabled = true;
+            downloadButton.title = "Preparing square map image...";
+
+            const originalStyle = mapElement.getAttribute("style");
+            const originalCenter = map.getCenter();
+            const originalZoom = map.getZoom();
+            const originalMinZoom = map.getMinZoom();
+            const originalMaxZoom = map.getMaxZoom();
+
+            try {
+                // Temporarily create a square Leaflet viewport for export.
+                mapElement.style.width = "900px";
+                mapElement.style.height = "900px";
+                mapElement.style.position = "fixed";
+                mapElement.style.left = "0px";
+                mapElement.style.top = "0";
+                mapElement.style.zIndex = "2147483647";
+                mapElement.style.opacity = "0";
+
+                map.setMinZoom(0);
+                map.setMaxBounds(null);
+                map.invalidateSize({ pan: false });
+
+                map.fitBounds(rajasthanBounds, {
+                    padding: [70, 70],
+                    animate: false
+                });
+
+                await new Promise(resolve =>
+                    requestAnimationFrame(() =>
+                        requestAnimationFrame(resolve)
+                    )
+                );
+
+                const mapImage = await html2canvas(mapElement, {
+                    scale: 2,
+                    backgroundColor: null,
+                    useCORS: true,
+                    logging: false,
+                    width: 900,
+                    height: 900,
+                    windowWidth: Math.max(window.innerWidth, 900),
+                    ignoreElements: element =>
+                        element.classList?.contains("leaflet-control-container"),
+                    onclone: clonedDocument => {
+                        const clonedMap = clonedDocument.getElementById("district-map");
+
+                        if (clonedMap) {
+                            clonedMap.style.left = "0px";
+                            clonedMap.style.top = "0px";
+                            clonedMap.style.opacity = "1";
+                            clonedMap.style.backgroundColor = "transparent";
+                            clonedMap.style.zIndex = "1";
+                        }
+                    },
+                });
+
+                // Restore the live dashboard map before composing the PNG.
+                if (originalStyle === null) {
+                    mapElement.removeAttribute("style");
+                } else {
+                    mapElement.setAttribute("style", originalStyle);
+                }
+
+                map.setMinZoom(originalMinZoom);
+                map.setMaxZoom(originalMaxZoom);
+                map.setMaxBounds(rajasthanBounds.pad(0.16));
+                map.invalidateSize({ pan: false });
+                map.setView(originalCenter, originalZoom, { animate: false });
+
+                await new Promise(resolve =>
+                    requestAnimationFrame(resolve)
+                );
+
+                const category = currentCategory();
+                const isTemperature = category === "temperature";
+                const rawIndexLabel = selectedIndexLabel();
+                const unit = selectedIndexUnit();
+                const escapedUnit = unit.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+                const indexLabel = unit
+                    ? rawIndexLabel.replace(
+                        new RegExp(`\\s*\\(${escapedUnit}\\)\\s*$`, "i"),
+                        ""
+                    )
+                    : rawIndexLabel;
+                const period = formatPeriod(startYear.value, endYear.value);
+                const district = regionFilter.value || "All Rajasthan";
+
+                // Capture the existing dashboard legend without redesigning it.
+                const legendElement = document.getElementById("map-legend");
+
+                if (!legendElement) {
+                    throw new Error("Map legend could not be found.");
+                }
+
+                const legendImage = await html2canvas(legendElement, {
+                    scale: 2,
+                    backgroundColor: "#FFFFFF",
+                    useCORS: true,
+                    logging: false
+                });
+
+                const canvas = document.createElement("canvas");
+                const ctx = canvas.getContext("2d");
+
+                if (!ctx) {
+                    throw new Error("Could not create export canvas.");
+                }
+                const mapMaxWidth = 1000;
+                const mapMaxHeight = 900;
+                const mapAreaTop = 135;
+                const mapAreaHeight = 900;
+                const legendWidth = 900;
+
+                const mapContext = mapImage.getContext("2d", {
+                    willReadFrequently: true
+                });
+
+                if (!mapContext) {
+                    throw new Error("Could not inspect captured map.");
+                }
+
+                const pixels = mapContext.getImageData(
+                    0, 0, mapImage.width, mapImage.height
+                ).data;
+
+                let minX = mapImage.width;
+                let minY = mapImage.height;
+                let maxX = -1;
+                let maxY = -1;
+
+                for (let y = 0; y < mapImage.height; y++) {
+                    for (let x = 0; x < mapImage.width; x++) {
+                        const alpha = pixels[(y * mapImage.width + x) * 4 + 3];
+
+                        if (alpha > 8) {
+                            minX = Math.min(minX, x);
+                            minY = Math.min(minY, y);
+                            maxX = Math.max(maxX, x);
+                            maxY = Math.max(maxY, y);
+                        }
+                    }
+                }
+
+                if (maxX < minX || maxY < minY) {
+                    throw new Error("No Rajasthan district shapes were captured.");
+                }
+
+                const cropPadding = 8;
+                const cropX = Math.max(0, minX - cropPadding);
+                const cropY = Math.max(0, minY - cropPadding);
+                const cropRight = Math.min(mapImage.width - 1, maxX + cropPadding);
+                const cropBottom = Math.min(mapImage.height - 1, maxY + cropPadding);
+
+                const cropWidth = cropRight - cropX + 1;
+                const cropHeight = cropBottom - cropY + 1;
+
+                const mapScale = Math.min(
+                    mapMaxWidth / cropWidth,
+                    mapMaxHeight / cropHeight
+                );
+
+                const croppedMapWidth = cropWidth * mapScale;
+                const croppedMapHeight = cropHeight * mapScale;
+
+                const mapX = (1400 - croppedMapWidth) / 2;
+                const mapY = mapAreaTop +
+                    (mapAreaHeight - croppedMapHeight) / 2;
+
+                const legendHeight =
+                    legendImage.height * (legendWidth / legendImage.width);
+
+                const legendY = mapAreaTop + mapAreaHeight + 20;
+
+                canvas.width = 1400;
+                canvas.height = Math.ceil(legendY + legendHeight + 70);
+
+                ctx.fillStyle = "#FFFFFF";
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                // Draw the actual Rajasthan district shape, not its square container.
+                ctx.drawImage(
+                    mapImage,
+                    cropX, cropY, cropWidth, cropHeight,
+                    mapX, mapY, croppedMapWidth, croppedMapHeight
+                );
+
+                // Original dashboard legend, including its original colours.
+                ctx.drawImage(
+                    legendImage,
+                    mapX,
+                    legendY,
+                    legendWidth,
+                    legendHeight
+                );
+                const safeName = value =>
+                    String(value)
+                        .trim()
+                        .replace(/[^a-z0-9_-]+/gi, "_")
+                        .replace(/^_+|_+$/g, "");
+
+                const filename = [
+                    "Rajasthan",
+                    safeName(category),
+                    safeName(indexFilter.value),
+                    safeName(period),
+                    safeName(district),
+                ].join("_") + ".png";
+
+                const downloadLink = document.createElement("a");
+                downloadLink.download = filename;
+                downloadLink.href = canvas.toDataURL("image/png");
+
+                document.body.appendChild(downloadLink);
+                downloadLink.click();
+                downloadLink.remove();
+
+            } catch (error) {
+                // Always restore the live map if export fails.
+                if (originalStyle === null) {
+                    mapElement.removeAttribute("style");
+                } else {
+                    mapElement.setAttribute("style", originalStyle);
+                }
+
+                map.setMinZoom(originalMinZoom);
+                map.setMaxZoom(originalMaxZoom);
+                map.setMaxBounds(rajasthanBounds.pad(0.16));
+                map.invalidateSize({ pan: false });
+                map.setView(originalCenter, originalZoom, { animate: false });
+
+                console.error("Map PNG export failed:", error);
+                alert("Unable to download the map image. Please try again.");
+            } finally {
+                downloadButton.disabled = false;
+                downloadButton.title = "Download current map as PNG";
+            }
+        });
+
+        return container;
+    },
+});
+
+map.addControl(new ResetMapControl());
 
   districtLayerGroup.addTo(map);
-  exteriorBoundaryLayer = L.polyline(
-    exteriorBoundaryLines(geojson).map((line) => line.map(([lng, lat]) => [lat, lng])),
-    { color: activeThemeConfig().boundaryColor, weight: 2.0, opacity: 0.78, interactive: false }
-  ).addTo(map);
 
   function updateStatusText(payload) {
     const label = selectedIndexLabel();
@@ -1596,7 +1956,7 @@ const unit = selectedOption?.dataset.unit || "";
       filterStatus.classList.add("is-error");
       if (retryFetchBtn) retryFetchBtn.hidden = false;
       filterStatus.textContent = unavailableScenarioMessage || (error && error.message
-        ? `${error.message} — Verify the Flask server is running.`
+        ? `${error.message} â€” Verify the Flask server is running.`
         : "Unable to load climate index data.");
     }
   }
@@ -1627,18 +1987,29 @@ const unit = selectedOption?.dataset.unit || "";
     });
   }
 
-  if (mobileFiltersBtn) {
-    mobileFiltersBtn.addEventListener("click", () => {
-      const isOpen = filterSidebar && filterSidebar.classList.contains("is-open");
-      setDrawerOpen(!isOpen);
+  
+  if (filterSidebarToggle && filterSidebar && dashboardShell) {
+    filterSidebarToggle.addEventListener("click", () => {
+      const isCollapsed = dashboardShell.classList.contains("sidebar-collapsed");
+      setDrawerOpen(isCollapsed);
     });
   }
-  if (closeFiltersBtn) {
-    closeFiltersBtn.addEventListener("click", () => setDrawerOpen(false));
+
+  if (filterSidebar) {
+    filterSidebar.addEventListener("transitionend", (event) => {
+      if (event.target !== filterSidebar) return;
+      if (
+        event.propertyName === "width" ||
+        event.propertyName === "max-width" ||
+        event.propertyName === "flex-basis"
+      ) {
+        window.clearTimeout(sidebarResizeTimer);
+        sidebarResizeTimer = 0;
+        resizeChartsAndMap();
+      }
+    });
   }
-  if (sidebarBackdrop) {
-    sidebarBackdrop.addEventListener("click", () => setDrawerOpen(false));
-  }
+
   if (retryFetchBtn) {
     retryFetchBtn.addEventListener("click", () => refreshIndexData());
   }
@@ -1676,8 +2047,14 @@ const unit = selectedOption?.dataset.unit || "";
         openDropdown.close({ returnFocus: true });
         return;
       }
-      if (filterSidebar && filterSidebar.classList.contains("is-open")) {
-        setDrawerOpen(false);
+      if (navigationMenu && navigationMenu.classList.contains("open")) {
+        return;
+      }
+      if (
+        dashboardShell &&
+        !dashboardShell.classList.contains("sidebar-collapsed")
+      ) {
+        setDrawerOpen(false, { returnFocus: true });
       }
     }
   });
@@ -1692,6 +2069,7 @@ const unit = selectedOption?.dataset.unit || "";
     const category = currentCategory();
     currentIndexData = null;
     applyTheme(category);
+    syncMapCursor(category);
     syncCategoryButtons(category);
     populateIndexOptions(category, category === "temperature" ? "Tmax" : "PRCP");
     refreshIndexData();
@@ -1734,6 +2112,19 @@ const unit = selectedOption?.dataset.unit || "";
   });
   if (resetFiltersBtn) resetFiltersBtn.addEventListener("click", resetFilters);
 
+  const siteHeader = document.querySelector(".site-header");
+  const syncSiteHeaderHeight = () => {
+    if (!siteHeader) return;
+    const height = Math.round(siteHeader.getBoundingClientRect().height);
+    if (height > 0) {
+      document.documentElement.style.setProperty("--site-header-height", `${height}px`);
+    }
+  };
+  syncSiteHeaderHeight();
+  if (siteHeader && typeof ResizeObserver === "function") {
+    new ResizeObserver(syncSiteHeaderHeight).observe(siteHeader);
+  }
+
   let mapResizeRaf = 0;
   let lastMapWidth = 0;
   const mapEl = document.getElementById("district-map");
@@ -1746,7 +2137,7 @@ const unit = selectedOption?.dataset.unit || "";
         cancelAnimationFrame(mapResizeRaf);
         mapResizeRaf = requestAnimationFrame(() => {
           map.invalidateSize({ pan: false });
-          map.fitBounds(rajasthanBounds, { padding: [18, 18], animate: false });
+          map.fitBounds(rajasthanBounds, { padding: [9, 9], animate: false });
         });
       }
     }
@@ -1762,12 +2153,17 @@ const unit = selectedOption?.dataset.unit || "";
     }).observe(trendChartEl);
   }
 
-  const desktopMedia = window.matchMedia("(min-width: 768px)");
-  if (desktopMedia && typeof desktopMedia.addEventListener === "function") {
-    desktopMedia.addEventListener("change", (event) => {
-      if (event.matches) setDrawerOpen(false);
-    });
+
+  if (scenarioComparisonChart) {
+    let comparisonResizeRaf = 0;
+    new ResizeObserver(() => {
+      if (scenarioComparisonCard && !scenarioComparisonCard.hidden && window.Plotly && window.Plotly.Plots && typeof window.Plotly.Plots.resize === "function") {
+        cancelAnimationFrame(comparisonResizeRaf);
+        comparisonResizeRaf = requestAnimationFrame(() => window.Plotly.Plots.resize(scenarioComparisonChart));
+      }
+    }).observe(scenarioComparisonChart);
   }
+
 
   if (heroTempImg) {
     heroTempImg.addEventListener("error", () => {
@@ -1784,7 +2180,9 @@ const unit = selectedOption?.dataset.unit || "";
   enhanceSelect(regionFilter, { minMenuWidth: 256 });
   enhanceSelect(startYear, { minMenuWidth: 112 });
   enhanceSelect(endYear, { minMenuWidth: 112 });
+  setDrawerOpen(false, { skipResize: true });
   applyTheme(currentCategory());
+  syncMapCursor(currentCategory());
   syncCategoryButtons(currentCategory());
   if (currentCategory() === "temperature" && !findIndexMeta("temperature", indexFilter.value)) {
     populateIndexOptions("temperature", "Tmax");
@@ -1794,3 +2192,8 @@ const unit = selectedOption?.dataset.unit || "";
   updateExportHref();
   refreshIndexData();
 })();
+
+
+
+
+

@@ -1,0 +1,810 @@
+/* ==========================================================================
+   Rajasthan Climate Intelligence — Interactive 3D Map Section
+   Scoped styles (prefix: .r3d-) reusing homepage palette & typography tokens.
+   Safe to include standalone or alongside app/static/css/home.css.
+   ========================================================================== */
+
+.r3d-section {
+    --r3d-bg: #171012;
+    --r3d-bg-deep: #0e090a;
+    --r3d-gold: var(--gold, #c49a52);
+    --r3d-gold-soft: #d9b878;
+    --r3d-white: var(--white, #fffcf6);
+    --r3d-muted: #c4b6a6;
+    --r3d-serif: var(--serif, "Cormorant Garamond", Georgia, serif);
+    --r3d-sans: var(--sans, "Manrope", Arial, sans-serif);
+
+    --r3d-temp-main: #ff784f;
+    --r3d-temp-glow: #ffb36b;
+    --r3d-temp-bright: #ffd08a;
+
+    --r3d-precip-main: #38bdf8;
+    --r3d-precip-glow: #2dd4bf;
+    --r3d-precip-bright: #7be8ff;
+
+    --r3d-lulc-main: #B45CFF;
+    --r3d-lulc-glow: #D18AFF;
+    --r3d-lulc-border: #A855F7;
+    --r3d-lulc-bg: #542078;
+
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    padding: 56px 5%;
+    background:
+        radial-gradient(ellipse 68% 58% at 50% 50%, rgba(196, 154, 82, 0.14) 0%, rgba(59, 32, 36, 0.24) 42%, transparent 74%),
+        linear-gradient(180deg, #120b0d 0%, var(--r3d-bg) 48%, var(--r3d-bg-deep) 100%);
+    color: var(--r3d-white);
+    font-family: var(--r3d-sans);
+    border-bottom: 3px solid var(--r3d-gold);
+    transition: background 0.6s ease;
+}
+
+.r3d-section::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0;
+    transition: opacity 0.55s ease;
+}
+
+.r3d-section[data-active-theme="temperature"]::before {
+    background: radial-gradient(ellipse 56% 52% at 32% 56%, rgba(255, 120, 79, 0.22), transparent 68%),
+                radial-gradient(ellipse 50% 48% at 54% 52%, rgba(255, 179, 107, 0.12), transparent 72%);
+    opacity: 1;
+}
+
+.r3d-section[data-active-theme="precipitation"]::before {
+    background: radial-gradient(ellipse 56% 52% at 68% 56%, rgba(56, 189, 248, 0.22), transparent 68%),
+                radial-gradient(ellipse 50% 48% at 46% 52%, rgba(45, 212, 191, 0.12), transparent 72%);
+    opacity: 1;
+}
+
+.r3d-section[data-active-theme="lulc"]::before {
+    background: radial-gradient(ellipse 56% 52% at 50% 72%, rgba(84, 32, 120, 0.42), transparent 70%),
+                radial-gradient(ellipse 48% 46% at 50% 54%, rgba(180, 92, 255, 0.18), transparent 72%);
+    opacity: 1;
+}
+
+/* Subtle architectural grid halo behind the map */
+.r3d-section::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background-image:
+        linear-gradient(rgba(196, 154, 82, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(196, 154, 82, 0.045) 1px, transparent 1px);
+    background-size: 64px 64px;
+    mask-image: radial-gradient(ellipse 72% 66% at 50% 56%, #000 10%, transparent 78%);
+    -webkit-mask-image: radial-gradient(ellipse 72% 66% at 50% 56%, #000 10%, transparent 78%);
+}
+
+.r3d-inner {
+    position: relative;
+    z-index: 1;
+    width: min(1320px, 100%);
+    margin: 0 auto;
+}
+
+/* Section heading */
+.r3d-header {
+    text-align: center;
+    max-width: 680px;
+    margin: 0 auto 24px;
+}
+
+.r3d-eyebrow {
+    display: inline-block;
+    color: var(--r3d-gold-soft);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2.8px;
+    text-transform: uppercase;
+}
+
+.r3d-title {
+    margin: 14px 0 0;
+    font-family: var(--r3d-serif);
+    font-size: clamp(32px, 3.9vw, 50px);
+    font-weight: 500;
+    line-height: 1.15;
+    letter-spacing: -0.6px;
+    color: var(--r3d-white);
+}
+
+.r3d-subtitle {
+    margin: 12px auto 0;
+    max-width: 560px;
+    color: var(--r3d-muted);
+    font-size: 13px;
+    line-height: 1.75;
+}
+
+/* Stage wrapper: canvas + SVG connectors + side callouts */
+.r3d-stage {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(252px, 286px) minmax(0, 1fr) minmax(252px, 286px);
+    align-items: center;
+    gap: 20px;
+    min-height: 560px;
+    padding: 0;
+}
+
+/* Dynamic SVG connector overlay spanning the entire stage */
+.r3d-connectors {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 3;
+    overflow: visible;
+}
+
+.r3d-connector-glow {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: 0.42;
+    transition: opacity 0.35s ease, stroke-width 0.35s ease;
+}
+
+.r3d-connector-line {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: 0.85;
+    transition: opacity 0.35s ease, stroke-width 0.35s ease;
+}
+
+.r3d-connector-dot {
+    transition: r 0.3s ease, opacity 0.35s ease;
+}
+
+.r3d-connector-temp .r3d-connector-glow {
+    stroke: var(--r3d-temp-main);
+    stroke-width: 6;
+}
+
+.r3d-connector-temp .r3d-connector-line {
+    stroke: var(--r3d-temp-bright);
+    stroke-width: 1.65;
+}
+
+.r3d-connector-temp .r3d-connector-dot {
+    fill: var(--r3d-temp-bright);
+}
+
+.r3d-connector-precip .r3d-connector-glow {
+    stroke: var(--r3d-precip-main);
+    stroke-width: 6;
+}
+
+.r3d-connector-precip .r3d-connector-line {
+    stroke: var(--r3d-precip-bright);
+    stroke-width: 1.65;
+}
+
+.r3d-connector-precip .r3d-connector-dot {
+    fill: var(--r3d-precip-bright);
+}
+
+.r3d-connector-lulc .r3d-connector-glow {
+    stroke: var(--r3d-gold);
+    stroke-width: 5;
+    opacity: 0.22;
+    transition: opacity 0.35s ease, stroke-width 0.35s ease, stroke 0.35s ease;
+}
+
+.r3d-connector-lulc .r3d-connector-line {
+    stroke: var(--r3d-gold-soft);
+    stroke-width: 1.65;
+    opacity: 0.72;
+    transition: opacity 0.35s ease, stroke-width 0.35s ease, stroke 0.35s ease;
+}
+
+.r3d-connector-lulc .r3d-connector-arrow {
+    fill: var(--r3d-gold-soft);
+    opacity: 0.78;
+    transition: opacity 0.35s ease, fill 0.35s ease;
+}
+
+.r3d-section[data-active-theme="temperature"] .r3d-connector-temp .r3d-connector-glow {
+    opacity: 0.78;
+    stroke-width: 9;
+}
+
+.r3d-section[data-active-theme="temperature"] .r3d-connector-temp .r3d-connector-line {
+    opacity: 1;
+    stroke-width: 2.2;
+}
+
+.r3d-section[data-active-theme="temperature"] .r3d-connector-precip,
+.r3d-section[data-active-theme="temperature"] .r3d-connector-lulc {
+    opacity: 0.28;
+}
+
+.r3d-section[data-active-theme="precipitation"] .r3d-connector-precip .r3d-connector-glow {
+    opacity: 0.78;
+    stroke-width: 9;
+}
+
+.r3d-section[data-active-theme="precipitation"] .r3d-connector-precip .r3d-connector-line {
+    opacity: 1;
+    stroke-width: 2.2;
+}
+
+.r3d-section[data-active-theme="precipitation"] .r3d-connector-temp,
+.r3d-section[data-active-theme="precipitation"] .r3d-connector-lulc {
+    opacity: 0.28;
+}
+
+.r3d-section[data-active-theme="lulc"] .r3d-connector-lulc .r3d-connector-glow {
+    stroke: var(--r3d-lulc-main);
+    opacity: 0.78;
+    stroke-width: 9;
+}
+
+.r3d-section[data-active-theme="lulc"] .r3d-connector-lulc .r3d-connector-line {
+    stroke: var(--r3d-lulc-glow);
+    opacity: 1;
+    stroke-width: 2.2;
+}
+
+.r3d-section[data-active-theme="lulc"] .r3d-connector-lulc .r3d-connector-arrow {
+    fill: var(--r3d-lulc-glow);
+    opacity: 1;
+}
+
+.r3d-section[data-active-theme="lulc"] .r3d-connector-temp,
+.r3d-section[data-active-theme="lulc"] .r3d-connector-precip {
+    opacity: 0.28;
+}
+
+/* Central 3D viewport — fully transparent so the map floats on the section backdrop */
+.r3d-canvas-wrap {
+    position: relative;
+    z-index: 1;
+    grid-column: 2;
+    width: 100%;
+    height: 560px;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+}
+
+.r3d-canvas-host {
+    position: absolute;
+    inset: 0;
+    background: transparent;
+    cursor: grab;
+    /* Allow normal vertical page scrolling with touch/wheel; horizontal drag rotates cleanly. */
+    touch-action: pan-y;
+}
+
+.r3d-canvas-host.is-dragging {
+    cursor: grabbing;
+}
+
+.r3d-canvas-host canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: transparent;
+}
+
+/* Floating district hover pill (shows standardized GIS district name only) */
+.r3d-district-tooltip {
+    position: absolute;
+    z-index: 5;
+    top: 0;
+    left: 0;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(196, 154, 82, 0.48);
+    background: rgba(18, 12, 13, 0.9);
+    color: var(--r3d-white);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.6px;
+    pointer-events: none;
+    white-space: nowrap;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
+    transform: translate(-50%, -140%);
+    opacity: 0;
+    transition: opacity 0.16s ease;
+    backdrop-filter: blur(8px);
+}
+
+.r3d-district-tooltip.is-visible {
+    opacity: 1;
+}
+
+.r3d-section[data-active-theme="temperature"] .r3d-district-tooltip {
+    border-color: rgba(255, 179, 107, 0.65);
+}
+
+.r3d-section[data-active-theme="precipitation"] .r3d-district-tooltip {
+    border-color: rgba(56, 189, 248, 0.65);
+}
+
+.r3d-section[data-active-theme="lulc"] .r3d-district-tooltip {
+    border-color: rgba(180, 92, 255, 0.7);
+}
+
+/* Loading state */
+.r3d-loading {
+    position: absolute;
+    inset: 0;
+    z-index: 6;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    background: rgba(14, 9, 10, 0.72);
+    backdrop-filter: blur(4px);
+    color: var(--r3d-gold-soft);
+    font-size: 12px;
+    letter-spacing: 1px;
+    transition: opacity 0.4s ease, visibility 0.4s ease;
+}
+
+.r3d-loading.is-hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.r3d-spinner {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 2px solid rgba(196, 154, 82, 0.22);
+    border-top-color: var(--r3d-gold-soft);
+    animation: r3d-spin 0.9s linear infinite;
+}
+
+@keyframes r3d-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Side Navigation Callouts */
+.r3d-callout {
+    position: relative;
+    z-index: 4;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    min-height: 96px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 10px;
+    padding: 22px 20px;
+    border-radius: 12px;
+    background: rgba(22, 15, 17, 0.76);
+    border: 1px solid rgba(196, 154, 82, 0.28);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    color: var(--r3d-white);
+    text-decoration: none;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+    transition:
+        transform 0.3s ease,
+        border-color 0.3s ease,
+        background 0.3s ease,
+        box-shadow 0.35s ease,
+        opacity 0.3s ease;
+}
+
+.r3d-callout-temp {
+    grid-column: 1;
+    grid-row: 1;
+    align-items: flex-start;
+    text-align: left;
+}
+
+.r3d-callout-precip {
+    grid-column: 3;
+    grid-row: 1;
+    align-items: flex-end;
+    text-align: right;
+}
+
+.r3d-callout-lulc {
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: center;
+    width: min(360px, 100%);
+    margin-top: 10px;
+    align-items: center;
+    text-align: center;
+}
+
+.r3d-callout-icon {
+    width: 19px;
+    height: 19px;
+    flex-shrink: 0;
+    color: var(--r3d-muted);
+    transition: color 0.25s ease;
+}
+
+.r3d-callout-lulc .r3d-callout-label {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+}
+
+.r3d-callout-tag {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 2.4px;
+    text-transform: uppercase;
+    opacity: 0.92;
+}
+
+.r3d-callout-temp .r3d-callout-tag {
+    color: var(--r3d-temp-glow);
+}
+
+.r3d-callout-precip .r3d-callout-tag {
+    color: var(--r3d-precip-bright);
+}
+
+.r3d-callout-label {
+    font-family: var(--r3d-serif);
+    font-size: clamp(19px, 1.75vw, 24px);
+    font-weight: 600;
+    letter-spacing: 0.045em;
+    line-height: 1.12;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.r3d-callout-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 0;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    color: var(--r3d-muted);
+    white-space: nowrap;
+    transition: color 0.25s ease, gap 0.25s ease;
+}
+
+.r3d-callout:focus-visible {
+    outline: 2px solid var(--r3d-gold-soft);
+    outline-offset: 4px;
+}
+
+.r3d-callout-temp:hover,
+.r3d-callout-temp:focus-visible,
+.r3d-section[data-active-theme="temperature"] .r3d-callout-temp {
+    transform: translateY(-3px);
+    border-color: rgba(255, 120, 79, 0.85);
+    background: rgba(46, 20, 14, 0.88);
+    box-shadow:
+        0 0 0 1px rgba(255, 179, 107, 0.25),
+        0 0 36px rgba(255, 120, 79, 0.32),
+        0 20px 44px rgba(0, 0, 0, 0.45);
+}
+
+.r3d-callout-temp:hover .r3d-callout-cta,
+.r3d-callout-temp:focus-visible .r3d-callout-cta {
+    color: var(--r3d-temp-bright);
+    gap: 12px;
+}
+
+.r3d-callout-precip:hover,
+.r3d-callout-precip:focus-visible,
+.r3d-section[data-active-theme="precipitation"] .r3d-callout-precip {
+    transform: translateY(-3px);
+    border-color: rgba(56, 189, 248, 0.85);
+    background: rgba(12, 31, 48, 0.88);
+    box-shadow:
+        0 0 0 1px rgba(45, 212, 191, 0.25),
+        0 0 36px rgba(56, 189, 248, 0.3),
+        0 20px 44px rgba(0, 0, 0, 0.45);
+}
+
+.r3d-callout-precip:hover .r3d-callout-cta,
+.r3d-callout-precip:focus-visible .r3d-callout-cta {
+    color: var(--r3d-precip-bright);
+    gap: 12px;
+}
+
+.r3d-callout-lulc:hover,
+.r3d-callout-lulc:focus-visible,
+.r3d-section[data-active-theme="lulc"] .r3d-callout-lulc {
+    transform: translateY(-3px);
+    border-color: var(--r3d-lulc-border);
+    background: rgba(84, 32, 120, 0.88);
+    box-shadow:
+        0 0 0 1px rgba(209, 138, 255, 0.28),
+        0 0 36px rgba(180, 92, 255, 0.34),
+        0 20px 44px rgba(0, 0, 0, 0.45);
+}
+
+.r3d-callout-lulc:hover .r3d-callout-icon,
+.r3d-callout-lulc:focus-visible .r3d-callout-icon,
+.r3d-section[data-active-theme="lulc"] .r3d-callout-lulc .r3d-callout-icon {
+    color: var(--r3d-lulc-main);
+}
+
+.r3d-callout-lulc:hover .r3d-callout-cta,
+.r3d-callout-lulc:focus-visible .r3d-callout-cta {
+    color: var(--r3d-lulc-glow);
+    gap: 12px;
+}
+
+.r3d-section[data-active-theme="temperature"] .r3d-callout-precip,
+.r3d-section[data-active-theme="temperature"] .r3d-callout-lulc {
+    opacity: 0.56;
+}
+
+.r3d-section[data-active-theme="precipitation"] .r3d-callout-temp,
+.r3d-section[data-active-theme="precipitation"] .r3d-callout-lulc {
+    opacity: 0.56;
+}
+
+.r3d-section[data-active-theme="lulc"] .r3d-callout-temp,
+.r3d-section[data-active-theme="lulc"] .r3d-callout-precip {
+    opacity: 0.56;
+}
+
+/* Visible map controls bar (zoom +, -, reset camera) */
+/* Hide 3D camera controls */
+.r3d-controls {
+    display: none !important;
+}
+
+.r3d-ctrl-btn {
+    width: 38px;
+    height: 38px;
+    display: inline-grid;
+    place-items: center;
+    border-radius: 50%;
+    border: 1px solid rgba(196, 154, 82, 0.42);
+    background: rgba(20, 14, 15, 0.84);
+    color: var(--r3d-gold-soft);
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 1;
+    cursor: pointer;
+    backdrop-filter: blur(8px);
+    transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.r3d-ctrl-btn:hover {
+    background: rgba(196, 154, 82, 0.2);
+    border-color: var(--r3d-gold-soft);
+    color: var(--r3d-white);
+    transform: translateY(-1px);
+}
+
+.r3d-ctrl-btn:focus-visible {
+    outline: 2px solid var(--r3d-gold-soft);
+    outline-offset: 2px;
+}
+
+.r3d-ctrl-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* Interaction hint + GIS attribution bar */
+.r3d-footer-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 24px;
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid rgba(196, 154, 82, 0.22);
+    color: var(--r3d-muted);
+    font-size: 11px;
+    letter-spacing: 0.3px;
+}
+
+.r3d-hint {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.r3d-hint-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--r3d-gold);
+}
+
+/* Graceful WebGL / load fallback */
+.r3d-fallback {
+    position: absolute;
+    inset: 0;
+    z-index: 7;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 28px;
+    text-align: center;
+    border-radius: 14px;
+    border: 1px solid rgba(196, 154, 82, 0.3);
+    background: rgba(20, 13, 15, 0.94);
+}
+
+.r3d-fallback[hidden] {
+    display: none;
+}
+
+.r3d-fallback h3 {
+    margin: 0;
+    font-family: var(--r3d-serif);
+    font-size: 26px;
+    font-weight: 500;
+    color: var(--r3d-gold-soft);
+}
+
+.r3d-fallback p {
+    margin: 0;
+    max-width: 420px;
+    font-size: 13px;
+    line-height: 1.65;
+    color: var(--r3d-muted);
+}
+
+/* Responsive layout */
+@media (max-width: 1180px) and (min-width: 1021px) {
+    .r3d-stage {
+        grid-template-columns: minmax(224px, 248px) minmax(0, 1fr) minmax(224px, 248px);
+        gap: 16px;
+    }
+
+    .r3d-callout {
+        padding: 18px 16px;
+    }
+
+    .r3d-callout-label {
+        font-size: clamp(17px, 1.7vw, 20px);
+        letter-spacing: 0.04em;
+    }
+}
+
+@media (max-width: 1020px) {
+    .r3d-stage {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        min-height: auto;
+        gap: 16px;
+    }
+
+    .r3d-canvas-wrap {
+        grid-column: 1 / -1;
+        grid-row: 1;
+        height: 440px;
+    }
+
+    .r3d-callout-temp {
+        grid-column: 1;
+        grid-row: 2;
+        align-items: flex-start;
+        text-align: left;
+    }
+
+    .r3d-callout-precip {
+        grid-column: 2;
+        grid-row: 2;
+        align-items: flex-start;
+        text-align: left;
+    }
+
+    .r3d-callout-lulc {
+        grid-column: 1 / -1;
+        grid-row: 3;
+        justify-self: center;
+        width: min(360px, 100%);
+        margin-top: 0;
+        align-items: center;
+        text-align: center;
+    }
+
+    .r3d-callout-label {
+        font-size: clamp(19px, 2.8vw, 24px);
+    }
+
+    /* Hide projected side connectors once cards stack below canvas */
+    .r3d-connectors {
+        display: none;
+    }
+}
+
+@media (max-width: 600px) {
+    .r3d-section {
+        padding: 40px 5%;
+    }
+
+    .r3d-stage {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+    }
+
+    .r3d-canvas-wrap {
+        height: 350px;
+    }
+
+    .r3d-callout-temp {
+        grid-column: 1;
+        grid-row: 2;
+    }
+
+    .r3d-callout-precip {
+        grid-column: 1;
+        grid-row: 3;
+    }
+
+    .r3d-callout-lulc {
+        grid-column: 1;
+        grid-row: 4;
+        width: 100%;
+    }
+
+    .r3d-callout {
+        min-height: 82px;
+        padding: 18px 18px;
+        gap: 8px;
+    }
+
+    .r3d-callout-label {
+        font-size: clamp(18px, 5.2vw, 23px);
+        letter-spacing: 0.04em;
+        white-space: normal;
+        overflow-wrap: break-word;
+    }
+
+    .r3d-ctrl-btn {
+        width: 34px;
+        height: 34px;
+        font-size: 16px;
+    }
+
+    .r3d-footer-bar {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+
+/* Accessibility: reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    .r3d-section,
+    .r3d-section::before,
+    .r3d-callout,
+    .r3d-callout-cta,
+    .r3d-callout-icon,
+    .r3d-connector-glow,
+    .r3d-connector-line,
+    .r3d-connector-arrow,
+    .r3d-ctrl-btn,
+    .r3d-loading,
+    .r3d-district-tooltip {
+        transition: none !important;
+    }
+
+    .r3d-spinner {
+        animation: none !important;
+    }
+}

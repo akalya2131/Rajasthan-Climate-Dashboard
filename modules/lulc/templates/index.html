@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rajasthan Land Use Land Cover </title>
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    crossorigin=""
+  />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-title">
+      <h1>Rajasthan Land Use Land Cover </h1>
+      <span class="subtitle">41 Districts(2005-06 to 2023-24)</span>
+    </div>
+    <div class="topbar-controls">
+      <label for="year-select">Observation Year:</label>
+      <select id="year-select" aria-label="Observation Year"></select>
+      <button id="back-btn" type="button" class="btn-back" hidden>
+        &larr; Back to Rajasthan Map
+      </button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <div id="map" class="map-container" aria-label="Rajasthan LULC Map"></div>
+
+    <aside class="info-panel" aria-label="Map Legend and Selection">
+      <section class="panel-card">
+        <h2>LULC Classes</h2>
+        <ul id="legend-list" class="legend-list"></ul>
+      </section>
+
+      <section class="panel-card">
+        <h2 id="selection-title">All Rajasthan (41 Districts)</h2>
+        <p id="selection-info" class="hint">
+          Hover over a district to see its name. Click a district boundary to isolate it and zoom to its extent.
+        </p>
+      </section>
+
+      <section class="panel-card statistics-card">
+        <h2>Area Statistics</h2>
+        <p id="stats-scope" class="stats-scope">Rajasthan</p>
+        <p id="stats-year" class="hint">Loading statistics...</p>
+
+        <div class="stats-total">
+          <span>Total Classified Area</span>
+          <strong id="stats-total-area">-- km&sup2;</strong>
+          <small id="stats-total-pixels">-- pixels</small>
+        </div>
+
+        <p id="stats-status" class="stats-status" aria-live="polite"></p>
+
+        <div class="stats-table-wrap">
+          <table class="stats-table">
+            <thead>
+              <tr>
+                <th>Class</th>
+                <th>Area (km&sup2;)</th>
+                <th>Percentage</th>
+              </tr>
+            </thead>
+            <tbody id="stats-table-body">
+              <tr><td colspan="3">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <section id="comparison-section" class="comparison-section">
+    <div class="comparison-header">
+      <div>
+        <h2>Land Use / Land Cover Comparison</h2>
+        <p id="comparison-scope" class="comparison-scope">Rajasthan</p>
+        <p class="comparison-description">
+          Compare class-wise area and percentage between two observations.
+          District comparison follows the district selected on the map.
+        </p>
+      </div>
+
+      <div class="comparison-controls">
+        <div class="comparison-control">
+          <label for="compare-year1-select">Year 1</label>
+          <select id="compare-year1-select"></select>
+        </div>
+        <div class="comparison-control">
+          <label for="compare-year2-select">Year 2</label>
+          <select id="compare-year2-select"></select>
+        </div>
+      </div>
+    </div>
+
+    <p id="comparison-status" class="comparison-status" aria-live="polite">
+      Loading comparison...
+    </p>
+
+    <div class="comparison-table-wrap">
+      <table class="comparison-table">
+        <thead>
+          <tr>
+            <th rowspan="2">Class</th>
+            <th id="comparison-year1-heading" colspan="2">Year 1</th>
+            <th id="comparison-year2-heading" colspan="2">Year 2</th>
+            <th id="comparison-difference-heading" colspan="2">Difference</th>
+          </tr>
+          <tr>
+            <th>Area (km&sup2;)</th>
+            <th>Share (%)</th>
+            <th>Area (km&sup2;)</th>
+            <th>Share (%)</th>
+            <th>Area (km&sup2;)</th>
+            <th>Share (pp)</th>
+          </tr>
+        </thead>
+        <tbody id="comparison-table-body">
+          <tr><td colspan="7">Loading comparison...</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="comparison-note">
+      A positive difference indicates an increase; a negative difference indicates
+      a decrease. Share difference is measured in percentage points (pp).
+    </p>
+  </section>
+
+  <section id="trend-section" class="trend-section">
+    <div class="trend-header">
+      <div>
+        <h2>Land Use / Land Cover Trend Analysis</h2>
+        <p class="trend-description">
+          Explore how the selected land-cover class changes across observation
+          years in an individual Rajasthan district.
+        </p>
+      </div>
+    </div>
+
+    <div class="trend-controls">
+      <div class="trend-control">
+        <label for="trend-class-select">Land Cover Class</label>
+        <select id="trend-class-select">
+          <option value="Built-up">Built-up</option>
+          <option value="Agriculture">Agriculture</option>
+          <option value="Forest" selected>Forest</option>
+          <option value="Grassland">Grassland</option>
+          <option value="Wasteland">Wasteland</option>
+          <option value="Waterbody">Waterbody</option>
+        </select>
+      </div>
+
+      <div class="trend-control">
+        <label for="trend-start-year">Starting Year</label>
+        <select id="trend-start-year"></select>
+      </div>
+
+      <div class="trend-control">
+        <label for="trend-end-year">Ending Year</label>
+        <select id="trend-end-year"></select>
+      </div>
+
+      <div class="trend-control">
+        <label for="trend-district-select">District</label>
+        <select id="trend-district-select"></select>
+      </div>
+    </div>
+
+    <p id="trend-status" class="trend-status" aria-live="polite">
+      Loading trend data...
+    </p>
+
+    <div class="trend-chart-wrap">
+      <canvas id="trend-chart" aria-label="Land cover area trend chart"></canvas>
+    </div>
+
+    <p class="trend-note">
+      Each point represents one available observation. No connecting lines or
+      interpolated values are used. Area is measured in square kilometres.
+    </p>
+  </section>
+
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    crossorigin=""
+  ></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="{{ url_for('static', filename='js/map.js') }}"></script>
+</body>
+</html>
+

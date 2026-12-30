@@ -2,6 +2,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#f5f1e9">
@@ -11,12 +12,30 @@
     <meta name="description"
           content="Explore Rajasthan's climate through historical observations, climate indices and future projections.">
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+    
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
 
     <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/design-tokens.css') }}">
+    <link rel="stylesheet"
           href="{{ url_for('static', filename='css/home.css') }}">
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/site-header.css') }}">
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/rajasthan-3d-map.css') }}">
+
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+                "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+            }
+        }
+    </script>
 </head>
 
 <body>
@@ -26,48 +45,46 @@
     <main>
 
         <!-- Hero Section -->
-        <section class="hero-section">
+        
+<section class="hero-video-composition">
 
-            <div class="hero-content">
-                <span class="eyebrow">
-                    CLIMATE · DATA · INTELLIGENCE
-                </span>
+    <!-- Background video -->
+    <video class="hero-background-video"
+           autoplay
+           muted
+           loop
+           playsinline>
+        <source
+            src="{{ url_for('static', filename='videos/rajasthan-background.mp4') }}"
+            type="video/mp4">
+    </video>
 
-                <h1>
-                    Understanding<br>
-                    Rajasthan's <span>Climate.</span>
-                </h1>
+    <!-- Overlay for text visibility -->
+    <div class="hero-video-overlay"></div>
 
-                <p class="hero-description">
-                    Exploring the patterns, extremes and future possibilities
-                    of Rajasthan's climate through data-driven insights.
-                </p>
+    <!-- Hero content -->
+    <div class="hero-video-content">
 
-                <a href="#explore" class="primary-button">
-                    Explore Climate Data
-                    <span aria-hidden="true">↗</span>
-                </a>
+        <!-- Left: Text -->
+        <div class="hero-video-text">
+            <p class="eyebrow">CLIMATE · DATA · INTELLIGENCE</p>
 
-                <div class="hero-note">
-                    A climate intelligence platform for Rajasthan, India.
-                </div>
-            </div>
+            <h1>
+                Understanding Rajasthan's
+                <span>Climate.</span>
+            </h1>
 
-            <div class="hero-visual">
-                <video class="hero-video"
-                       autoplay
-                       muted
-                       loop
-                       playsinline
-                       poster="{{ url_for('static', filename='images/rajasthan-hero.png') }}">
-                    <source src="{{ url_for('static', filename='videos/hero-rajasthan.mp4') }}"
-                            type="video/mp4">
-                </video>
+            <p class="hero-description">
+                Exploring climate patterns, extremes and future possibilities
+                through data-driven insights.
+            </p>
 
-                
-            </div>
+        </div>
 
-        </section>
+        
+
+    </div>
+</section>
 
 
         <!-- About Section -->
@@ -105,6 +122,108 @@
                 
             </div>
 
+        </section>
+
+
+        <!-- Interactive 3D Rajasthan Map Section -->
+        <section
+            class="r3d-section"
+            id="rajasthan-3d-map"
+            data-rajasthan-3d-map
+            data-geojson-url="{{ url_for('static', filename='data/rajasthan_41_districts.geojson') }}"
+            data-lazy-load="true"
+            data-active-theme="neutral"
+            aria-label="Interactive 3D Rajasthan climate map"
+        >
+            <div class="r3d-inner">
+                <div class="r3d-stage">
+                    <svg class="r3d-connectors" aria-hidden="true">
+                        <g class="r3d-connector-temp">
+                            <path class="r3d-connector-glow" d=""></path>
+                            <path class="r3d-connector-line" d=""></path>
+                            <circle class="r3d-connector-dot" r="4.5" cx="0" cy="0"></circle>
+                        </g>
+                        <g class="r3d-connector-precip">
+                            <path class="r3d-connector-glow" d=""></path>
+                            <path class="r3d-connector-line" d=""></path>
+                            <circle class="r3d-connector-dot" r="4.5" cx="0" cy="0"></circle>
+                        </g>
+                        <g class="r3d-connector-lulc">
+                            <path class="r3d-connector-glow" d=""></path>
+                            <path class="r3d-connector-line" d=""></path>
+                            <path class="r3d-connector-arrow" d=""></path>
+                        </g>
+                    </svg>
+
+                    <!-- Left: Temperature -->
+                    <a
+                        href="{{ url_for('overview.index') }}?category=temperature"
+                        class="r3d-callout r3d-callout-temp"
+                        data-r3d-theme="temperature"
+                    >
+                        <span class="r3d-callout-label">Temperature</span>
+                        <span class="r3d-callout-cta">
+                            Open Dashboard <span aria-hidden="true">↗</span>
+                        </span>
+                    </a>
+
+                    <!-- Center: 3D WebGL Map -->
+                    <div class="r3d-canvas-wrap">
+                        <div
+                            class="r3d-canvas-host"
+                            role="img"
+                            aria-label="Interactive 3D map of Rajasthan with 41 actual district boundaries"
+                        ></div>
+
+                        <div class="r3d-district-tooltip" role="status" aria-live="polite"></div>
+
+                        <div class="r3d-loading" aria-live="polite">
+                            <div class="r3d-spinner" aria-hidden="true"></div>
+                            <span class="r3d-loading-text">Loading 41 district boundaries…</span>
+                        </div>
+
+                        <div class="r3d-fallback" hidden>
+                            <h3>Interactive 3D Map Unavailable</h3>
+                            <p class="r3d-fallback-message">
+                                WebGL is not available in this browser. You can still explore both climate dimensions directly.
+                            </p>
+                        </div>
+
+                        <div class="r3d-controls" role="group" aria-label="3D map controls">
+                            <button type="button" class="r3d-ctrl-btn" data-r3d-action="zoom-in" aria-label="Zoom in" title="Zoom in" disabled>+</button>
+                            <button type="button" class="r3d-ctrl-btn" data-r3d-action="zoom-out" aria-label="Zoom out" title="Zoom out" disabled>−</button>
+                            <button type="button" class="r3d-ctrl-btn" data-r3d-action="reset" aria-label="Reset camera view" title="Reset camera" disabled>&#x27F2;</button>
+                        </div>
+                    </div>
+
+                    <!-- Right: Precipitation -->
+                    <a
+                        href="{{ url_for('overview.index') }}?category=precipitation"
+                        class="r3d-callout r3d-callout-precip"
+                        data-r3d-theme="precipitation"
+                    >
+                        <span class="r3d-callout-label">Precipitation</span>
+                        <span class="r3d-callout-cta">
+                            Open Dashboard <span aria-hidden="true">↗</span>
+                        </span>
+                    </a>
+
+                    <!-- Bottom-Centre: Land Use / Land Cover -->
+                    <a
+                        href="{{ url_for('lulc.index') }}"
+                        class="r3d-callout r3d-callout-lulc"
+                        data-r3d-theme="lulc"
+                    >
+                        <span class="r3d-callout-label">
+                            
+                            Land Use / Land Cover
+                        </span>
+                        <span class="r3d-callout-cta">
+                            Open Dashboard <span aria-hidden="true">↗</span>
+                        </span>
+                    </a>
+                </div>
+            </div>
         </section>
 
 
@@ -152,7 +271,15 @@
 
                         <a href="{{ url_for('overview.index') }}?category=precipitation"
    class="card-link">
-    View Dashboard <span>↗</span>
+    View Dashboard
+    <span class="card-link-icon" aria-hidden="true">
+        <span class="arrow-icon">↗</span>
+        <svg class="hover-icon rain-icon" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2.5C12 2.5 5.5 10 5.5 14.5a6.5 6.5 0 0 0 13 0C18.5 10 12 2.5 12 2.5Z"
+                  stroke="currentColor" stroke-width="1.8"
+                  stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+    </span>
 </a>
                     </div>
                 </article>
@@ -183,7 +310,65 @@
 
                         <a href="{{ url_for('overview.index') }}?category=temperature"
    class="card-link">
-    View Dashboard <span>↗</span>
+    View Dashboard
+    <span class="card-link-icon" aria-hidden="true">
+        <span class="arrow-icon">↗</span>
+        <svg class="hover-icon sun-icon" viewBox="0 0 24 24" fill="none">
+    <circle cx="12" cy="12" r="4"
+            stroke="currentColor" stroke-width="1.8"/>
+    <path d="M12 2v2.5M12 19.5V22M4.93 4.93l1.77 1.77
+             M17.3 17.3l1.77 1.77M2 12h2.5M19.5 12H22
+             M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77"
+          stroke="currentColor" stroke-width="1.8"
+          stroke-linecap="round"/>
+</svg>
+    </span>
+</a>
+                    </div>
+                </article>
+
+
+                <!-- Land Use / Land Cover Card -->
+                <article class="climate-card">
+                    <div class="card-media">
+                        <video
+    class="lulc-card-video"
+    autoplay
+    muted
+    loop
+    playsinline
+    preload="metadata"
+    aria-hidden="true">
+    <source src="{{ url_for('static', filename='media/lulc_home_page_video.mp4') }}" type="video/mp4">
+</video>
+
+                        <span class="card-number">03</span>
+                    </div>
+
+                    <div class="card-content">
+                        <span class="card-category">LAND · SURFACE</span>
+
+                        <h3>Land Use / Land Cover</h3>
+
+                        <p>
+                            Inspect district-wise land cover rasters,
+                            class area statistics, year-to-year changes
+                            and multi-year trends.
+                        </p>
+
+                        <a href="{{ url_for('lulc.index') }}"
+   class="card-link">
+    View Dashboard
+    <span class="card-link-icon" aria-hidden="true">
+        <span class="arrow-icon">↗</span>
+        <svg class="hover-icon land-icon" viewBox="0 0 24 24" fill="none">
+            <path d="M3 18l5.5-7.5 4.5 5 3.5-4L21 18H3Z"
+                  stroke="currentColor" stroke-width="1.8"
+                  stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="8" cy="7" r="2"
+                    stroke="currentColor" stroke-width="1.8"/>
+        </svg>
+    </span>
 </a>
                     </div>
                 </article>
@@ -196,5 +381,7 @@
 
 <script src="{{ url_for('static', filename='js/site-header.js') }}"></script>
 <script src="{{ url_for('static', filename='js/home.js') }}"></script>
+<script type="module" src="{{ url_for('static', filename='js/rajasthan-3d-map.js') }}"></script>
 </body>
 </html>
+

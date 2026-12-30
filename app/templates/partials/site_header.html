@@ -19,14 +19,50 @@
         <span></span>
     </button>
 
-    <nav class="navigation-menu" id="navigation-menu">
-        <a href="{{ url_for('home.index') }}">Home</a>
-        <a href="{{ url_for('home.index') }}#about">About</a>
-        <a href="{{ url_for('overview.index') }}?category=precipitation">
-            Precipitation
-        </a>
-        <a href="{{ url_for('overview.index') }}?category=temperature">
-            Temperature
-        </a>
+    <nav
+        class="navigation-menu"
+        id="navigation-menu"
+        aria-hidden="true"
+        inert
+    >
+        <div class="menu-inner">
+            <p class="menu-eyebrow">RAJASTHAN CLIMATE INTELLIGENCE</p>
+
+            <div class="menu-links">
+                <a href="{{ url_for('home.index') }}">
+                    <span class="menu-number">01</span>
+                    <span>Home</span>
+                    <span class="menu-arrow">↗</span>
+                </a>
+
+                <a href="{{ url_for('home.index') }}#about">
+                    <span class="menu-number">02</span>
+                    <span>About</span>
+                    <span class="menu-arrow">↗</span>
+                </a>
+
+                <a href="{{ url_for('overview.index') }}?category=precipitation">
+                    <span class="menu-number">03</span>
+                    <span>Precipitation</span>
+                    <span class="menu-arrow">↗</span>
+                </a>
+
+                <a href="{{ url_for('overview.index') }}?category=temperature">
+                    <span class="menu-number">04</span>
+                    <span>Temperature</span>
+                    <span class="menu-arrow">↗</span>
+                </a>
+
+                <a href="{{ url_for('lulc.index') }}">
+                    <span class="menu-number">05</span>
+                    <span>Land Use / Land Cover</span>
+                    <span class="menu-arrow">↗</span>
+                </a>
+            </div>
+
+            <p class="menu-footer">
+                CLIMATE · DATA · INTELLIGENCE
+            </p>
+        </div>
     </nav>
 </header>

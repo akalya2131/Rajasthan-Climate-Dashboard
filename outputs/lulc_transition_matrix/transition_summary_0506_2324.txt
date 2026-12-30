@@ -1,0 +1,15 @@
+RAJASTHAN LULC TRANSITION SUMMARY
+=============================================
+
+Starting year: 0506
+Ending year:   2324
+
+Total valid comparison pixels: 108,963,454
+Unchanged pixels: 92,743,316
+Changed pixels:   16,220,138
+
+Total comparison area: 342,825.1074 km2
+Unchanged area:       291,656.1903 km2
+Changed area:         51,168.9170 km2
+Unchanged percentage: 85.07%
+Changed percentage: 14.93%

@@ -37,7 +37,7 @@ def _load_dashboard_data_cached(
     """Load and validate original project data once per file-signature state."""
     root = Path(project_root)
     workbook = root / "data" / "raw" / "Complete_RJ_Districtwise_rainfall_1951-2025 (1).xlsx"
-    shapefile = root / "data" / "geo" / "Final_RJ_411_Districts_GCS.shp" / "Final_RJ_41_Districts_GCS.shp"
+    shapefile = root / "data" / "geo" / "new_41_districts" / "Final_RJ_411_Districts_GCS_new.shp"
     crosswalk = root / "data" / "reference" / "district_name_crosswalk.csv"
     approved_excel_names = tuple(row["excel_original_name"] for row in load_crosswalk(crosswalk))
     rainfall = load_rainfall_workbook(workbook, approved_excel_names)
@@ -54,7 +54,7 @@ def load_dashboard_data(project_root: str) -> DashboardData:
     """Load and validate original project data, invalidating automatically if source files change."""
     root = Path(project_root)
     workbook = root / "data" / "raw" / "Complete_RJ_Districtwise_rainfall_1951-2025 (1).xlsx"
-    shapefile = root / "data" / "geo" / "Final_RJ_411_Districts_GCS.shp" / "Final_RJ_41_Districts_GCS.shp"
+    shapefile = root / "data" / "geo" / "new_41_districts" / "Final_RJ_411_Districts_GCS_new.shp"
     crosswalk = root / "data" / "reference" / "district_name_crosswalk.csv"
     return _load_dashboard_data_cached(
         str(root.resolve()),

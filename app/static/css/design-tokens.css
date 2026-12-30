@@ -1,0 +1,78 @@
+/* ==========================================================================
+   Rajasthan Climate Intelligence — Shared Design System Tokens
+   Clean Research + GIS Foundation
+   ========================================================================== */
+
+:root {
+  /* Shared foundation */
+  --rcd-bg-page: #F1F5F9;
+  --rcd-bg-secondary: #E8EEF5;
+  --rcd-bg-card: #FFFFFF;
+  --rcd-bg-elevated: #F8FAFC;
+
+  --rcd-text-primary: #0F172A;
+  --rcd-text-secondary: #475569;
+  --rcd-text-muted: #64748B;
+
+  --rcd-border: #E2E8F0;
+  --rcd-border-strong: #CBD5E1;
+
+  --rcd-radius-sm: 8px;
+  --rcd-radius: 12px;
+  --rcd-radius-lg: 14px;
+
+  --rcd-shadow-card: 0 2px 10px rgba(15, 23, 42, 0.05);
+  --rcd-shadow-elevated: 0 12px 32px rgba(15, 23, 42, 0.12);
+
+  /* Typography */
+  --rcd-font-sans: "Manrope", "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --rcd-font-serif: "Cormorant Garamond", Georgia, serif;
+
+  /* Header / Navigation (Maroon & Gold) */
+  --rcd-header-bg: #3b2024;
+  --rcd-header-border: rgba(196, 154, 82, 0.28);
+  --rcd-header-text: #fffcf6;
+  --rcd-header-muted: rgba(246, 240, 229, 0.5);
+  --rcd-header-accent: #c49a52;
+  --rcd-header-accent-light: #d6b36b;
+  --rcd-header-hover: #d9a36d;
+  --rcd-header-accent-soft: rgba(196, 154, 82, 0.18);
+  --rcd-drawer-bg: rgba(35, 29, 30, 0.92);
+  --rcd-drawer-text: #f6f0e5;
+
+  /* Homepage identity (Navy / Blue) */
+  --rcd-home-primary: #1E3A8A;
+  --rcd-home-accent: #2563EB;
+  --rcd-home-soft: #EFF6FF;
+  --rcd-home-border: #BFDBFE;
+}
+
+/* Precipitation dashboard identity (Research Blue) */
+html[data-theme="precipitation"] {
+  --rcd-theme-primary: #1D4ED8;
+  --rcd-theme-secondary: #0284C7;
+  --rcd-theme-soft: #EFF6FF;
+  --rcd-theme-pale: #F8FAFC;
+  --rcd-theme-border: #BFDBFE;
+  --rcd-theme-ink: #1E3A8A;
+}
+
+/* Temperature dashboard identity (Warm Orange) */
+html[data-theme="temperature"] {
+  --rcd-theme-primary: #C2410C;
+  --rcd-theme-secondary: #EA580C;
+  --rcd-theme-soft: #FFF7ED;
+  --rcd-theme-pale: #FFFBF7;
+  --rcd-theme-border: #FED7AA;
+  --rcd-theme-ink: #7C2D12;
+}
+
+/* LULC dashboard identity (Muted Violet) */
+.lulc-page {
+  --rcd-theme-primary: #8064A2;
+  --rcd-theme-secondary: #9A7EC0;
+  --rcd-theme-soft: #EDE6F4;
+  --rcd-theme-pale: #F8F5FB;
+  --rcd-theme-border: #E5DCEC;
+  --rcd-theme-ink: #51415F;
+}

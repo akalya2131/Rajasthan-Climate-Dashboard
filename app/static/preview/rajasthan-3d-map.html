@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rajasthan 3D Map</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="/static/css/rajasthan-3d-map.css">
+
+    <style>
+        /* Minimal scroll-padding helper strictly for standalone preview testing */
+        *, *::before, *::after { box-sizing: border-box; }
+        body {
+            margin: 0;
+            background: #120b0d;
+            color: #fffcf6;
+            font-family: "Manrope", Arial, sans-serif;
+        }
+        .preview-banner {
+            padding: 16px 5%;
+            text-align: center;
+            font-size: 12px;
+            letter-spacing: 0.6px;
+            color: #d9b878;
+            background: #1d1114;
+            border-bottom: 1px solid rgba(196, 154, 82, 0.25);
+        }
+        .preview-scroll-pad {
+            padding: 56px 5%;
+            text-align: center;
+            color: #c4b6a6;
+            font-size: 13px;
+            background: #120b0d;
+        }
+        #preview-stats {
+            margin-top: 10px;
+            font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+            font-size: 11px;
+            color: #d9b878;
+        }
+    </style>
+
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+                "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+            }
+        }
+    </script>
+</head>
+<body>
+    <div class="preview-banner">
+        Stage 2 Standalone Preview &mdash; Open via Flask (<code>http://127.0.0.1:5000/static/preview/rajasthan-3d-map.html</code>).
+        Scroll over the map below to verify page scrolling is unaffected.
+    </div>
+
+    <section
+        class="r3d-section"
+        id="rajasthan-3d-preview"
+        data-rajasthan-3d-map
+        data-geojson-url="/static/data/rajasthan_41_districts.geojson"
+        data-active-theme="neutral"
+        aria-labelledby="r3d-heading"
+    >
+        <div class="r3d-inner">
+            <div class="r3d-header">
+                <span class="r3d-eyebrow">Interactive 3D Geography</span>
+                <h2 id="r3d-heading" class="r3d-title">41 Districts. Two Climate Dimensions.</h2>
+                <p class="r3d-subtitle">
+                    Explore Rajasthan&rsquo;s actual district boundaries in three dimensions.
+                    Hover a climate dimension to shift the map theme, or select one to open its dashboard.
+                </p>
+            </div>
+
+            <div class="r3d-stage">
+                <!-- Glowing dynamic connector lines projected from real 3D map anchors -->
+                <svg class="r3d-connectors" aria-hidden="true">
+                    <g class="r3d-connector-temp">
+                        <path class="r3d-connector-glow" d=""></path>
+                        <path class="r3d-connector-line" d=""></path>
+                        <circle class="r3d-connector-dot" r="4.5" cx="0" cy="0"></circle>
+                    </g>
+                    <g class="r3d-connector-precip">
+                        <path class="r3d-connector-glow" d=""></path>
+                        <path class="r3d-connector-line" d=""></path>
+                        <circle class="r3d-connector-dot" r="4.5" cx="0" cy="0"></circle>
+                    </g>
+                </svg>
+
+                <!-- Left: Temperature -->
+                <a
+                    href="/overview/?category=temperature"
+                    class="r3d-callout r3d-callout-temp"
+                    data-r3d-theme="temperature"
+                >
+                    <span class="r3d-callout-tag">Heat &middot; Thermal Patterns</span>
+                    <span class="r3d-callout-label">Temperature</span>
+                    <span class="r3d-callout-cta">
+                        Open Dashboard <span aria-hidden="true">&nearr;</span>
+                    </span>
+                </a>
+
+                <!-- Center: 3D WebGL Map -->
+                <div class="r3d-canvas-wrap">
+                    <div
+                        class="r3d-canvas-host"
+                        role="img"
+                        aria-label="Interactive 3D map of Rajasthan with 41 actual district boundaries"
+                    ></div>
+
+                    <div class="r3d-district-tooltip" role="status" aria-live="polite"></div>
+
+                    <div class="r3d-loading" aria-live="polite">
+                        <div class="r3d-spinner" aria-hidden="true"></div>
+                        <span class="r3d-loading-text">Loading 41 district boundaries&hellip;</span>
+                    </div>
+
+                    <div class="r3d-fallback" hidden>
+                        <h3>Interactive 3D Map Unavailable</h3>
+                        <p class="r3d-fallback-message">
+                            WebGL is not available in this browser. You can still explore both climate dimensions directly.
+                        </p>
+                    </div>
+
+                    <div class="r3d-controls" role="group" aria-label="3D map controls">
+                        <button type="button" class="r3d-ctrl-btn" data-r3d-action="zoom-in" aria-label="Zoom in" title="Zoom in" disabled>+</button>
+                        <button type="button" class="r3d-ctrl-btn" data-r3d-action="zoom-out" aria-label="Zoom out" title="Zoom out" disabled>&minus;</button>
+                        <button type="button" class="r3d-ctrl-btn" data-r3d-action="reset" aria-label="Reset camera view" title="Reset camera" disabled>&#x27F2;</button>
+                    </div>
+                </div>
+
+                <!-- Right: Precipitation -->
+                <a
+                    href="/overview/?category=precipitation"
+                    class="r3d-callout r3d-callout-precip"
+                    data-r3d-theme="precipitation"
+                >
+                    <span class="r3d-callout-tag">Water &middot; Rainfall</span>
+                    <span class="r3d-callout-label">Precipitation</span>
+                    <span class="r3d-callout-cta">
+                        Open Dashboard <span aria-hidden="true">&nearr;</span>
+                    </span>
+                </a>
+            </div>
+
+            <div class="r3d-footer-bar">
+                <span class="r3d-hint">
+                    <span class="r3d-hint-dot" aria-hidden="true"></span>
+                    Drag to rotate &middot; Pinch or use + / &minus; buttons to zoom &middot; Click Reset to restore view
+                </span>
+                <span>GIS Source: 41-District Rajasthan Shapefile (WGS84)</span>
+            </div>
+        </div>
+    </section>
+
+    <div class="preview-scroll-pad">
+        <p>Scroll check area below the 3D map section.</p>
+        <div id="preview-stats">Waiting for map telemetry&hellip;</div>
+    </div>
+
+    <script type="module" src="/static/js/rajasthan-3d-map.js"></script>
+    <script>
+        const poll = setInterval(() => {
+            if (window.__RAJASTHAN_3D_STATS__) {
+                document.getElementById("preview-stats").textContent =
+                    JSON.stringify(window.__RAJASTHAN_3D_STATS__);
+                clearInterval(poll);
+            }
+        }, 250);
+    </script>
+</body>
+</html>
